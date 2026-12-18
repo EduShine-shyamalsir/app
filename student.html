@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="manifest" href="./manifest.json">
+  <title>EduShine with Shyamal Sir — Student Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: 'Hind Siliguri', sans-serif; background-color: #f4f7f6; color: #111827; }
+    .tab-active { color: #059669 !important; font-weight: 700; }
+    .progress-fill { transition: width 0.6s ease; }
+    @keyframes edushineBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(1.03); }
+    }
+    .blink-brand { animation: edushineBlink 1.8s infinite ease-in-out; display: inline-block; }
+    @keyframes slideAcross {
+      0% { transform: translateX(-12px); }
+      50% { transform: translateX(12px); }
+      100% { transform: translateX(-12px); }
+    }
+    .slide-sir { display: inline-block; animation: slideAcross 3s infinite ease-in-out; }
+  </style>
+</head>
+<body class="antialiased pb-20">
+
+  <!-- লগইন স্ক্রিন -->
+  <div id="loginView" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-b from-emerald-50 to-slate-100">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-xl border border-slate-100 p-7 text-center">
+      <div class="w-16 h-16 rounded-full bg-emerald-600 text-white flex items-center justify-center text-2xl mx-auto mb-3 shadow">🎓</div>
+      <h1 class="text-3xl font-extrabold text-emerald-700 blink-brand">EduShine</h1>
+      <div class="overflow-hidden"><p class="text-xs font-bold text-slate-600 slide-sir">with Shyamal Sir</p></div>
+      <p class="text-xs text-slate-500 mt-1 mb-6">Student &amp; Parent Dashboard</p>
+
+      <div class="space-y-3 text-left">
+        <div>
+          <label class="text-xs font-semibold text-slate-600 ml-1">Student ID</label>
+          <input id="stuIdInput" placeholder="যেমন: ESS001" class="w-full mt-1 px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none text-sm uppercase">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600 ml-1">রেজিস্টার্ড ফোন নম্বর</label>
+          <input id="stuPhoneInput" type="tel" placeholder="১০ সংখ্যার মোবাইল নম্বর" class="w-full mt-1 px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none text-sm">
+        </div>
+        <button id="loginBtn" onclick="doLogin()" class="w-full py-3.5 mt-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition">
+          ড্যাশবোর্ড খুলুন <i class="fa-solid fa-arrow-right ml-1"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- মেইন ড্যাশবোর্ড -->
+  <div id="dashView" class="hidden max-w-lg mx-auto px-3.5 pt-4 space-y-4">
+
+    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-center relative">
+      <button onclick="logout()" title="লগআউট" class="absolute top-4 right-4 text-slate-400 hover:text-red-500 text-sm">
+        <i class="fa-solid fa-right-from-bracket"></i>
+      </button>
+      <div class="flex flex-col items-center">
+        <h1 class="text-2xl font-extrabold tracking-tight text-emerald-700 blink-brand">EduShine</h1>
+        <div class="overflow-hidden"><p class="text-xs font-bold tracking-wider text-slate-700 slide-sir">with Shyamal Sir</p></div>
+        <p class="text-xs text-slate-500 mt-0.5">Student &amp; Parent Dashboard</p>
+      </div>
+      <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+        <span class="font-bold text-slate-800"><i class="fa-solid fa-user-graduate text-emerald-600 mr-1"></i> <span id="stuNameBadge">...</span></span>
+        <span id="syncStatus" class="text-[11px] text-emerald-600 font-medium"><i class="fa-solid fa-circle-check"></i> Live</span>
+      </div>
+    </div>
+
+    <!-- ট্যাব ১: ড্যাশবোর্ড -->
+    <div id="tab-home" class="space-y-4">
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-lg font-bold text-slate-900">Student Dashboard</h2>
+          <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">Today</span>
+        </div>
+
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">TODAY'S PERFORMANCE</p>
+              <p id="todayPercentBig" class="text-4xl font-extrabold text-emerald-700 mt-0.5">--%</p>
+            </div>
+            <span id="todayGradePill" class="px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">No Data</span>
+          </div>
+          <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden mt-3">
+            <div id="todayProgressBar" class="progress-fill h-full bg-emerald-600 rounded-full" style="width: 0%"></div>
+          </div>
+          <p id="todayDateText" class="text-xs text-slate-500 mt-2.5">এখনো কোনো রেকর্ড যুক্ত হয়নি</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 mt-4">
+          <div onclick="scrollToEl('remarkCard')" class="bg-slate-50 cursor-pointer p-3.5 rounded-2xl border border-slate-100">
+            <i class="fa-regular fa-comment text-blue-600 text-base"></i>
+            <h3 class="font-bold text-sm text-slate-900 mt-1.5">Teacher's Remark</h3>
+            <p class="text-[11px] text-slate-500">আজকের মূল্যায়ন ও মন্তব্য</p>
+            <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">Updated</span>
+          </div>
+          <div onclick="scrollToEl('graphCard')" class="bg-slate-50 cursor-pointer p-3.5 rounded-2xl border border-slate-100">
+            <i class="fa-solid fa-arrow-trend-up text-emerald-600 text-base"></i>
+            <h3 class="font-bold text-sm text-slate-900 mt-1.5">Improvement Tracker</h3>
+            <p class="text-[11px] text-slate-500">গত ৭ দিনের তুলনা</p>
+            <span id="impBadge" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">0 Points</span>
+          </div>
+          <div onclick="scrollToEl('detailsCard')" class="bg-slate-50 cursor-pointer p-3.5 rounded-2xl border border-slate-100">
+            <i class="fa-regular fa-square-check text-blue-600 text-base"></i>
+            <h3 class="font-bold text-sm text-slate-900 mt-1.5">Homework Tracker</h3>
+            <p class="text-[11px] text-slate-500">জমা ও বাকি কাজ</p>
+            <span id="hwBadge" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">--</span>
+          </div>
+          <div onclick="switchTab('history')" class="bg-slate-50 cursor-pointer p-3.5 rounded-2xl border border-slate-100">
+            <i class="fa-regular fa-file-lines text-indigo-600 text-base"></i>
+            <h3 class="font-bold text-sm text-slate-900 mt-1.5">Test History</h3>
+            <p class="text-[11px] text-slate-500">পরীক্ষার নম্বর ও ফলাফল</p>
+            <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[11px] font-bold">View Results</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="detailsCard" class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-4">
+        <h3 class="text-base font-bold text-slate-900">Today's Class Details</h3>
+        <div class="space-y-3 text-sm">
+          <div class="flex justify-between items-center border-b border-slate-100 pb-2"><span class="text-slate-500">Subject</span><span id="dSubject" class="font-bold text-slate-900">--</span></div>
+          <div class="flex justify-between items-center border-b border-slate-100 pb-2"><span class="text-slate-500">Attendance</span><span id="dAttendance" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-xs">--</span></div>
+          <div class="flex justify-between items-center border-b border-slate-100 pb-2"><span class="text-slate-500">Homework</span><span id="dHomework" class="font-bold text-slate-900">--</span></div>
+          <div class="flex justify-between items-center"><span class="text-slate-500">Class Test</span><span id="dClassTest" class="font-bold text-slate-900">--</span></div>
+        </div>
+        <div class="pt-3 border-t border-slate-100">
+          <p class="text-xs font-bold text-slate-500 mb-2.5">৬টি মূল্যায়ন পয়েন্ট (Daily Breakdown)</p>
+          <div id="sixPointsBox" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+
+      <div id="remarkCard" class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5">
+        <h3 class="text-base font-bold text-slate-900 mb-2">Teacher's Remark</h3>
+        <p id="dRemark" class="text-sm text-slate-700 leading-relaxed">আজকের কোনো মন্তব্য এখনো যুক্ত করা হয়নি।</p>
+      </div>
+
+      <div id="graphCard" class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5">
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="text-base font-bold text-slate-900">Performance Graph</h3>
+          <span class="text-xs text-slate-500">সাম্প্রতিক ১০টি ক্লাস</span>
+        </div>
+        <canvas id="perfChart" height="170"></canvas>
+      </div>
+    </div>
+
+    <!-- ট্যাব ২: হিস্ট্রি -->
+    <div id="tab-history" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5">
+        <h3 class="text-base font-bold text-slate-900 mb-3"><i class="fa-solid fa-clock-rotate-left text-emerald-600 mr-1"></i> পূর্বের ক্লাস ও টেস্ট হিস্ট্রি</h3>
+        <div id="historyList" class="divide-y divide-slate-100"></div>
+      </div>
+    </div>
+
+    <!-- ট্যাব ৩: ফি ও নোটিশ -->
+    <div id="tab-fees" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5">
+        <h3 class="text-base font-bold text-slate-900 mb-3"><i class="fa-solid fa-bullhorn text-amber-500 mr-1"></i> কোচিং নোটিশ</h3>
+        <div id="noticeList" class="divide-y divide-slate-100"></div>
+      </div>
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5">
+        <h3 class="text-base font-bold text-slate-900 mb-3"><i class="fa-solid fa-indian-rupee-sign text-emerald-600 mr-1"></i> আপনার জমা দেওয়া ফি</h3>
+        <div id="feeList" class="divide-y divide-slate-100"></div>
+      </div>
+    </div>
+  </div>
+
+  <nav id="bottomNav" class="hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 flex justify-around py-2.5 z-30 shadow-lg max-w-lg mx-auto">
+    <button onclick="switchTab('home')" id="nav-home" class="tab-active flex flex-col items-center text-[11px] text-slate-500 px-4"><i class="fa-solid fa-chart-line text-lg mb-0.5"></i> ড্যাশবোর্ড</button>
+    <button onclick="switchTab('history')" id="nav-history" class="flex flex-col items-center text-[11px] text-slate-500 px-4"><i class="fa-solid fa-list-check text-lg mb-0.5"></i> টেস্ট হিস্ট্রি</button>
+    <button onclick="switchTab('fees')" id="nav-fees" class="flex flex-col items-center text-[11px] text-slate-500 px-4"><i class="fa-solid fa-wallet text-lg mb-0.5"></i> ফি ও নোটিশ</button>
+  </nav>
+
+<script>
+  const API_URL = 'https://script.google.com/macros/s/AKfycbyyrdRdOBZ84LoPJhCtKV_3jzL-gyXw_GeekOKuGI4ZjIQfj-n2Q7Qr20l9pKRv_3Dp/exec';
+  const CACHE_CREDS = 'EDUSHINE_STU_CREDS_V1';
+  const CACHE_DATA = 'EDUSHINE_STU_DATA_V1';
+  let chartInstance = null;
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  window.onload = () => {
+    const savedCreds = JSON.parse(localStorage.getItem(CACHE_CREDS) || 'null');
+    const savedData = JSON.parse(localStorage.getItem(CACHE_DATA) || 'null');
+
+    if (savedCreds && savedData) {
+      showDashboard(savedData);
+      if (navigator.onLine) syncInBackground(savedCreds.id, savedCreds.phone);
+      else document.getElementById('syncStatus').innerHTML = '<i class="fa-solid fa-wifi"></i> Offline View';
+    } else {
+      document.getElementById('loginView').classList.remove('hidden');
+    }
+  };
+
+  async function doLogin() {
+    const id = document.getElementById('stuIdInput').value.trim().toUpperCase();
+    const phone = document.getElementById('stuPhoneInput').value.trim();
+    if (!id || !phone) return alert('Student ID এবং ফোন নম্বর দুটোই দিন।');
+    if (!navigator.onLine) return alert('প্রথমবার লগইন করতে ইন্টারনেট অন রাখুন।');
+
+    const btn = document.getElementById('loginBtn');
+    btn.innerText = 'যাচাই হচ্ছে...';
+    btn.disabled = true;
+
+    try {
+      const res = await fetch(`${API_URL}?action=studentLogin&id=${encodeURIComponent(id)}&phone=${encodeURIComponent(phone)}`);
+      const data = await res.json();
+      if (data.status !== 'success') {
+        alert(data.message);
+        btn.innerText = 'ড্যাশবোর্ড খুলুন';
+        btn.disabled = false;
+        return;
+      }
+      localStorage.setItem(CACHE_CREDS, JSON.stringify({ id, phone }));
+      localStorage.setItem(CACHE_DATA, JSON.stringify(data));
+      showDashboard(data);
+    } catch (e) {
+      alert('সার্ভারে কানেক্ট করা যায়নি। ইন্টারনেট চেক করুন।');
+      btn.innerText = 'ড্যাশবোর্ড খুলুন';
+      btn.disabled = false;
+    }
+  }
+
+  async function syncInBackground(id, phone) {
+    const badge = document.getElementById('syncStatus');
+    badge.innerHTML = `<i class="fa-solid fa-rotate fa-spin"></i> Updating...`;
+    try {
+      const res = await fetch(`${API_URL}?action=studentLogin&id=${encodeURIComponent(id)}&phone=${encodeURIComponent(phone)}`);
+      const data = await res.json();
+      if (data.status === 'success') {
+        localStorage.setItem(CACHE_DATA, JSON.stringify(data));
+        showDashboard(data);
+      }
+    } catch (e) {}
+    badge.innerHTML = `<i class="fa-solid fa-circle-check"></i> Live`;
+  }
+
+  function showDashboard(data) {
+    document.getElementById('loginView').classList.add('hidden');
+    document.getElementById('dashView').classList.remove('hidden');
+    document.getElementById('bottomNav').classList.remove('hidden');
+
+    const s = data.student || {};
+    document.getElementById('stuNameBadge').innerText = `${s.Name || ''} (${s.StudentID || ''}) • ${s.Class || ''}`;
+
+    const logs = data.monitoring || [];
+    if (logs.length > 0) {
+      const latest = logs[logs.length - 1];
+      const pct = Number(latest.TotalPercent || 0);
+
+      document.getElementById('todayPercentBig').innerText = pct + '%';
+      document.getElementById('todayProgressBar').style.width = Math.min(100, pct) + '%';
+      document.getElementById('todayDateText').innerText = latest.Date || '';
+
+      let grade = 'Needs Focus', pillCls = 'bg-amber-100 text-amber-800';
+      if (pct >= 80) { grade = 'Excellent'; pillCls = 'bg-emerald-100 text-emerald-800'; }
+      else if (pct >= 60) { grade = 'Good'; pillCls = 'bg-blue-100 text-blue-800'; }
+      const gp = document.getElementById('todayGradePill');
+      gp.innerText = grade;
+      gp.className = `px-3.5 py-1 rounded-full text-xs font-bold ${pillCls}`;
+
+      const prevLogs = logs.slice(Math.max(0, logs.length - 8), logs.length - 1);
+      let diffText = 'New';
+      if (prevLogs.length > 0) {
+        const avg = prevLogs.reduce((a, b) => a + Number(b.TotalPercent || 0), 0) / prevLogs.length;
+        const diff = Math.round(pct - avg);
+        diffText = (diff >= 0 ? '+' : '') + diff + ' Points';
+      }
+      document.getElementById('impBadge').innerText = diffText;
+
+      document.getElementById('dSubject').innerText = latest.Subject || '--';
+      document.getElementById('dAttendance').innerText = latest.Attendance || '--';
+      document.getElementById('dHomework').innerText = latest.HomeworkStatus || '--';
+      document.getElementById('hwBadge').innerText = latest.HomeworkStatus || '--';
+      document.getElementById('dClassTest').innerText = latest.ClassTestScore ? `${latest.ClassTestScore}/${latest.ClassTestFull || 20}` : 'No Test';
+      document.getElementById('dRemark').innerText = latest.TeacherRemark || 'কোনো বিশেষ মন্তব্য নেই।';
+
+      const params = [
+        ['Attendance', latest.Attendance],
+        ['Attention & Discipline', latest.Attention + '/10'],
+        ['Lesson Understanding', latest.Understanding + '/10'],
+        ['Class Participation', latest.Participation + '/10'],
+        ['Classwork & Note Making', latest.Classwork + '/10'],
+        ['Homework / Assignment', latest.HomeworkScore + '/10']
+      ];
+      document.getElementById('sixPointsBox').innerHTML = params.map(([label, val]) => `
+        <div class="flex justify-between items-center py-1 border-b border-slate-50">
+          <span class="text-slate-600">${label}</span>
+          <span class="font-bold text-slate-900">${val}</span>
+        </div>
+      `).join('');
+
+      if (window.Chart) renderChart(logs.slice(-10));
+    }
+
+    document.getElementById('historyList').innerHTML = logs.slice().reverse().map(m => `
+      <div class="py-3">
+        <div class="flex justify-between items-center">
+          <span class="font-bold text-sm text-slate-900">${m.Subject || 'Class'} <span class="text-xs font-normal text-slate-400">(${m.Date})</span></span>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-xs">${m.TotalPercent}%</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-1">Attendance: <b>${m.Attendance}</b> • HW: <b>${m.HomeworkStatus}</b> ${m.ClassTestScore ? `• Test: <b>${m.ClassTestScore}/${m.ClassTestFull || 20}</b>` : ''}</p>
+        ${m.TeacherRemark ? `<p class="text-xs text-slate-600 mt-1 bg-slate-50 p-2 rounded-lg">"${m.TeacherRemark}"</p>` : ''}
+      </div>
+    `).join('') || `<p class="text-xs text-slate-400 py-4 text-center">কোনো রেকর্ড পাওয়া যায়নি।</p>`;
+
+    document.getElementById('noticeList').innerHTML = (data.notices || []).slice().reverse().map(n => `
+      <div class="py-3">
+        <div class="flex justify-between"><b class="text-sm">${n.Title}</b><span class="text-[11px] text-slate-400">${n.Date}</span></div>
+        <p class="text-xs text-slate-600 mt-1">${n.Message}</p>
+        ${n.VideoOrLink ? `<a href="${n.VideoOrLink}" target="_blank" class="text-xs text-emerald-600 font-bold mt-1 inline-block">লিংক দেখুন →</a>` : ''}
+      </div>
+    `).join('') || `<p class="text-xs text-slate-400 py-3 text-center">কোনো নোটিশ নেই।</p>`;
+
+    document.getElementById('feeList').innerHTML = (data.fees || []).slice().reverse().map(f => `
+      <div class="py-3 flex justify-between items-center">
+        <div>
+          <p class="font-bold text-sm text-slate-800">${f.Month}</p>
+          <p class="text-xs text-slate-500">${f.Date} • ${f.Mode} • রসিদ: ${f.ReceiptNo}</p>
+        </div>
+        <span class="font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full text-sm">₹${f.Amount}</span>
+      </div>
+    `).join('') || `<p class="text-xs text-slate-400 py-3 text-center">এখনো কোনো ফি জমা হয়নি।</p>`;
+  }
+
+  function renderChart(items) {
+    const ctx = document.getElementById('perfChart').getContext('2d');
+    if (chartInstance) chartInstance.destroy();
+    chartInstance = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: items.map(i => String(i.Date).slice(0, 6)),
+        datasets: [{
+          label: 'Performance %',
+          data: items.map(i => Number(i.TotalPercent || 0)),
+          borderColor: '#059669',
+          backgroundColor: 'rgba(5, 150, 105, 0.12)',
+          fill: true, tension: 0.35, pointRadius: 4, pointBackgroundColor: '#059669'
+        }]
+      },
+      options: { plugins: { legend: { display: false } }, scales: { y: { min: 0, max: 100 } } }
+    });
+  }
+
+  function switchTab(name) {
+    ['home', 'history', 'fees'].forEach(t => {
+      document.getElementById('tab-' + t).classList.add('hidden');
+      document.getElementById('nav-' + t).classList.remove('tab-active');
+    });
+    document.getElementById('tab-' + name).classList.remove('hidden');
+    document.getElementById('nav-' + name).classList.add('tab-active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function scrollToEl(id) { document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  function logout() {
+    if (confirm('লগআউট করতে চান?')) {
+      localStorage.removeItem(CACHE_CREDS);
+      localStorage.removeItem(CACHE_DATA);
+      location.reload();
+    }
+  }
+</script>
+</body>
+</html>
