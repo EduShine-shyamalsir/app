@@ -1,0 +1,10 @@
+{
+  "name": "EduShine with Shyamal Sir",
+  "short_name": "EduShine",
+  "description": "Daily Student Monitoring & Coaching Management App",
+  "start_url": "./admin.html",
+  "display": "standalone",
+  "background_color": "#0f766e",
+  "theme_color": "#0f766e",
+  "orientation": "portrait"
+}
