@@ -182,10 +182,11 @@
     .btn { width: 100%; padding: 12px; border: 1px solid var(--accent-border); border-radius: 13px; font-size: 13.5px; font-weight: 800; cursor: pointer; color: var(--accent); background: var(--card-bg); }
     .btn-accent { background: linear-gradient(135deg, #14b8a6, #0f766e); color: #fff; border: none; }
     .btn-danger { background: var(--danger); color: #fff; border: none; }
+    .btn-locked { opacity: 0.45; cursor: not-allowed; }
 
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(2, 8, 18, 0.72); z-index: 60; justify-content: center; align-items: flex-end; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(2, 8, 18, 0.76); z-index: 60; justify-content: center; align-items: flex-end; }
     .modal-bg.open { display: flex; }
-    .modal-sheet { background: var(--bg-solid); border-top: 3px solid var(--accent); width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto; border-radius: 24px 24px 0 0; padding: 18px 15px; }
+    .modal-sheet { background: var(--bg-solid); border-top: 4px solid var(--accent); width: 100%; max-width: 600px; min-height: 92vh; max-height: 96vh; overflow-y: auto; border-radius: 24px 24px 0 0; padding: 20px 16px 32px; display: flex; flex-direction: column; }
     .modal-top { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; }
     .close-btn { border: 1px solid var(--accent-border); background: var(--accent-soft); width: 32px; height: 32px; border-radius: 50%; font-weight: 800; cursor: pointer; color: var(--accent); }
     .tab-switch { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; background: var(--border); padding: 4px; border-radius: 13px; margin-bottom: 12px; }
@@ -198,6 +199,27 @@
       display: flex; align-items: center; gap: 14px; margin-top: 12px;
     }
     .id-card-box img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid #fde047; background: #fff; }
+
+    .receipt-card {
+      background: var(--card-bg); border: 2px dashed var(--accent); border-radius: 18px;
+      padding: 16px; margin-top: 10px;
+    }
+    .receipt-top {
+      display: flex; align-items: center; gap: 11px; border-bottom: 1px solid var(--border);
+      padding-bottom: 10px; margin-bottom: 12px;
+    }
+    .receipt-top img {
+      width: 46px; height: 46px; border-radius: 50%; object-fit: cover;
+      border: 2px solid #fde047; background: #fff;
+    }
+    .receipt-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12.5px;
+    }
+    .receipt-row {
+      background: var(--subcard-bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px;
+    }
+    .receipt-row span { display: block; font-size: 10.5px; color: var(--muted); font-weight: 700; }
+    .receipt-row b { font-size: 13px; color: var(--text); }
 
     .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fde047; padding: 10px 18px; border-radius: 30px; font-size: 12.5px; font-weight: 700; display: none; z-index: 250; border: 1.5px solid #fde047; }
   </style>
@@ -419,7 +441,7 @@
 
       <div id="pTab-fee" style="display:none;">
         <div class="row-2" style="margin-bottom:8px;">
-          <input id="pfMonth" placeholder="Month">
+          <select id="pfMonth"></select>
           <input id="pfAmount" type="number" placeholder="Amount (₹)">
         </div>
         <select id="pfMode" style="margin-bottom:10px;"><option>Cash</option><option>UPI / Online</option></select>
@@ -458,6 +480,27 @@
     </div>
   </div>
 
+
+  <!-- ONLINE FEE RECEIPT MODAL -->
+  <div id="receiptModal" class="modal-bg" onclick="if(event.target===this) closeReceiptModal()">
+    <div class="modal-sheet" style="min-height:auto;max-height:88vh;">
+      <div class="modal-top">
+        <div>
+          <div style="font-size:17px;font-weight:800;color:var(--accent);">🧾 অনলাইন ফি রসিদ</div>
+          <div style="font-size:11.5px;color:var(--muted);font-weight:600;">EduShine with Shyamal Sir • রাইপুর, বাঁকুড়া</div>
+        </div>
+        <button class="close-btn" onclick="closeReceiptModal()">✕</button>
+      </div>
+
+      <div id="receiptPreview" class="receipt-card"></div>
+
+      <div class="row-2" style="margin-top:14px;">
+        <button onclick="printReceipt()" class="btn btn-accent">🖨️ প্রিন্ট / PDF</button>
+        <button onclick="shareReceiptWhatsApp()" class="btn">📲 WhatsApp রসিদ</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
 <script>
@@ -466,7 +509,6 @@
   const QUEUE_KEY = 'EDUSHINE_SHYAMAL_QUEUE_V1';
   const AUTH_KEY = 'EDUSHINE_SHYAMAL_AUTH_V1';
   const THEME_KEY = 'EDUSHINE_THEME_V1';
-  const DEVICE_KEY = 'EDUSHINE_ADMIN_DEVICE_ID_V1';
 
   const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   const CURRENT_MONTH = `${MONTHS[new Date().getMonth()]} ${new Date().getFullYear()}`;
@@ -528,15 +570,6 @@
   window.addEventListener('online', () => { updateNetUI(); syncNow(true); });
   window.addEventListener('offline', updateNetUI);
 
-  function getDeviceId() {
-    let id = localStorage.getItem(DEVICE_KEY);
-    if (!id) {
-      id = 'DEV-' + Math.random().toString(36).slice(2, 8).toUpperCase() + '-' + Date.now().toString(36).toUpperCase();
-      localStorage.setItem(DEVICE_KEY, id);
-    }
-    return id;
-  }
-
   window.onload = () => {
     applyTheme(localStorage.getItem(THEME_KEY) || 'day');
     updateSuperAdminUI();
@@ -573,6 +606,17 @@
         .catch(() => syncNow(true));
     }
   };
+
+
+  const DEVICE_KEY = 'EDUSHINE_ADMIN_DEVICE_ID_V1';
+  function getDeviceId() {
+    let id = localStorage.getItem(DEVICE_KEY);
+    if (!id) {
+      id = 'DEV-' + Math.random().toString(36).slice(2, 8).toUpperCase() + '-' + Date.now().toString(36).toUpperCase();
+      localStorage.setItem(DEVICE_KEY, id);
+    }
+    return id;
+  }
 
   async function checkPin() {
     const entered = document.getElementById('pinInput').value.trim();
@@ -671,7 +715,7 @@
   function renderAll() {
     const students = DB.students || [], fees = DB.fees || [], mon = DB.monitoring || [], notices = DB.notices || [];
     const netCol = fees.reduce((s, f) => s + Number(f.Amount || 0), 0);
-    const paidSet = new Set(fees.filter(f => String(f.Month).toLowerCase() === CURRENT_MONTH.toLowerCase()).map(f => String(f.StudentID).toUpperCase()));
+    const paidSet = new Set(fees.filter(f => formatMonthLabel(f.Month).toLowerCase() === CURRENT_MONTH.toLowerCase()).map(f => String(f.StudentID).toUpperCase()));
     const dueList = students.filter(s => !paidSet.has(String(s.StudentID).toUpperCase()));
     const totalDue = dueList.reduce((s, x) => s + Number(x.MonthlyFee || 0), 0);
 
@@ -776,12 +820,141 @@
     openPage('classes');
   }
 
+
+  function formatMonthLabel(val) {
+    if (!val) return '';
+    const s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        return `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+      }
+    }
+    return s;
+  }
+
+  function populateMonthDropdown(selectedVal) {
+    const sel = document.getElementById('pfMonth');
+    if (!sel) return;
+    const yr = new Date().getFullYear();
+    const target = selectedVal || CURRENT_MONTH;
+    let html = '';
+    for (let y of [yr, yr + 1]) {
+      for (let m of MONTHS) {
+        const label = `${m} ${y}`;
+        html += `<option value="${label}" ${label.toLowerCase() === String(target).toLowerCase() ? 'selected' : ''}>${label}</option>`;
+      }
+    }
+    sel.innerHTML = html;
+  }
+
+
+  let lastReceiptData = null;
+
+  function formatDateLabel(val) {
+    if (!val) return new Date().toLocaleDateString('en-GB');
+    const s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) return d.toLocaleDateString('en-GB');
+    }
+    return s;
+  }
+
+  function openReceiptModalFromEncoded(enc) {
+    try {
+      const f = JSON.parse(decodeURIComponent(enc));
+      openReceiptModal(f);
+    } catch (e) {
+      toast('রসিদ খোলা যায়নি');
+    }
+  }
+
+  function openReceiptModal(f) {
+    const stu = activeStudent || (DB.students || []).find(s => String(s.StudentID) === String(f.StudentID)) || {};
+    const dateStr = formatDateLabel(f.Date);
+    const monthStr = formatMonthLabel(f.Month);
+    lastReceiptData = {
+      receiptNo: f.ReceiptNo || ('REC' + Date.now().toString().slice(-5)),
+      date: dateStr,
+      month: monthStr,
+      studentId: f.StudentID || stu.StudentID || '',
+      studentName: f.StudentName || stu.Name || '',
+      className: stu.Class || '',
+      phone: stu.Phone || '',
+      amount: Number(f.Amount) || 0,
+      mode: f.Mode || 'Cash'
+    };
+
+    document.getElementById('receiptPreview').innerHTML = `
+      <div class="receipt-top">
+        <img src="./logo.png" onerror="this.style.display='none';" alt="Logo">
+        <div>
+          <div style="font-size:15px;font-weight:800;color:var(--accent);">EduShine with Shyamal Sir</div>
+          <div style="font-size:11px;color:var(--muted);font-weight:700;">রাইপুর, বাঁকুড়া • Official Fee Receipt</div>
+        </div>
+      </div>
+      <div class="receipt-grid">
+        <div class="receipt-row"><span>রসিদ নম্বর</span><b>${lastReceiptData.receiptNo}</b></div>
+        <div class="receipt-row"><span>জমার তারিখ</span><b>${lastReceiptData.date}</b></div>
+        <div class="receipt-row"><span>স্টুডেন্ট</span><b>${lastReceiptData.studentName}</b></div>
+        <div class="receipt-row"><span>আইডি ও ক্লাস</span><b>${lastReceiptData.studentId} • ${lastReceiptData.className}</b></div>
+        <div class="receipt-row"><span>মাস</span><b>${lastReceiptData.month}</b></div>
+        <div class="receipt-row"><span>মাধ্যম</span><b>${lastReceiptData.mode}</b></div>
+      </div>
+      <div style="margin-top:12px;background:var(--accent-soft);border:1px solid var(--accent-border);border-radius:12px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:12.5px;font-weight:800;color:var(--accent);">মোট জমাকৃত ফি</span>
+        <span style="font-size:19px;font-weight:800;color:var(--success);">₹${lastReceiptData.amount}</span>
+      </div>
+    `;
+    document.getElementById('receiptModal').classList.add('open');
+  }
+
+  function closeReceiptModal() {
+    document.getElementById('receiptModal').classList.remove('open');
+  }
+
+  function printReceipt() {
+    if (!lastReceiptData) return;
+    const r = lastReceiptData;
+    const w = window.open('', '_blank', 'width=460,height=600');
+    w.document.write(`<html><body style="font-family:sans-serif;padding:24px;background:#f8fafc;">
+      <div style="max-width:380px;margin:auto;background:#fff;border:2px dashed #0f766e;border-radius:16px;padding:20px;">
+        <div style="display:flex;gap:12px;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:14px;">
+          <img src="${location.origin}/app/logo.png" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid #0f766e;">
+          <div>
+            <div style="font-size:16px;font-weight:800;color:#0f766e;">EduShine with Shyamal Sir</div>
+            <div style="font-size:12px;color:#64748b;">রাইপুর, বাঁকুড়া • অনলাইন ফি রসিদ</div>
+          </div>
+        </div>
+        <p style="margin:6px 0;font-size:13px;"><b>রসিদ নম্বর:</b> ${r.receiptNo}</p>
+        <p style="margin:6px 0;font-size:13px;"><b>তারিখ:</b> ${r.date}</p>
+        <p style="margin:6px 0;font-size:13px;"><b>স্টুডেন্ট:</b> ${r.studentName} (${r.studentId})</p>
+        <p style="margin:6px 0;font-size:13px;"><b>ক্লাস:</b> ${r.className}</p>
+        <p style="margin:6px 0;font-size:13px;"><b>মাস:</b> ${r.month}</p>
+        <p style="margin:6px 0;font-size:13px;"><b>মাধ্যম:</b> ${r.mode}</p>
+        <div style="margin-top:14px;padding:12px;background:#f0fdfa;border-radius:10px;font-size:17px;font-weight:800;color:#059669;text-align:right;">জমাকৃত ফি: ₹${r.amount}</div>
+      </div>
+    </body></html>`);
+    w.document.close();
+    setTimeout(() => w.print(), 350);
+  }
+
+  function shareReceiptWhatsApp() {
+    if (!lastReceiptData) return;
+    const r = lastReceiptData;
+    const phoneDigits = String(r.phone || '').replace(/\D/g, '').slice(-10);
+    const msg = `🧾 *EduShine with Shyamal Sir* (রাইপুর, বাঁকুড়া)\n*অনলাইন ফি রসিদ*\nরসিদ নং: ${r.receiptNo}\nতারিখ: ${r.date}\nনাম: ${r.studentName} (${r.studentId})\nমাস: ${r.month}\nমাধ্যম: ${r.mode}\nজমা: *₹${r.amount}*`;
+    const url = phoneDigits ? `https://wa.me/91${phoneDigits}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    window.open(url, '_blank');
+  }
+
   function openProfile(stuId, tab = 'perf') {
     activeStudent = (DB.students || []).find(s => String(s.StudentID) === String(stuId));
     if (!activeStudent) return;
     document.getElementById('pName').textContent = `${activeStudent.Name} (${activeStudent.StudentID})`;
     document.getElementById('pMeta').textContent = `${activeStudent.Class} • 📞 ${activeStudent.Phone} • মাসিক ফি: ₹${activeStudent.MonthlyFee}`;
-    document.getElementById('pfMonth').value = CURRENT_MONTH;
+    populateMonthDropdown(CURRENT_MONTH);
     document.getElementById('pfAmount').value = activeStudent.MonthlyFee || '';
     document.getElementById('eName').value = activeStudent.Name || '';
     document.getElementById('eClass').value = activeStudent.Class || 'Class 1';
@@ -792,9 +965,19 @@
     document.getElementById('icMeta').textContent = `${activeStudent.StudentID} • ${activeStudent.Class} • ${activeStudent.Batch || 'Regular'}`;
 
     const fees = (DB.fees || []).filter(f => String(f.StudentID) === String(stuId)).reverse();
-    document.getElementById('pFeeHistory').innerHTML = fees.length ? fees.map(f =>
-      `<div style="display:flex;justify-content:space-between;background:var(--card-bg);padding:8px 10px;border-radius:10px;margin-bottom:5px;font-size:12px;border:1px solid var(--border);"><span><b>${f.Month}</b> (${f.Date})</span><span style="color:var(--success);font-weight:800;">₹${f.Amount}</span></div>`
-    ).join('') : '<div style="font-size:12px;color:var(--muted);">কোনো জমার রেকর্ড নেই।</div>';
+    document.getElementById('pFeeHistory').innerHTML = fees.length ? fees.map((f, idx) => {
+      const safeRec = encodeURIComponent(JSON.stringify(f));
+      return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card-bg);padding:10px 12px;border-radius:12px;margin-bottom:6px;font-size:12.5px;border:1px solid var(--border);">
+        <div style="min-width:0;">
+          <div><b>${formatMonthLabel(f.Month)}</b> <span style="color:var(--muted);">• তারিখ: ${formatDateLabel(f.Date)}</span></div>
+          <div style="font-size:11px;color:var(--muted);">রসিদ: ${f.ReceiptNo || '-'} • ${f.Mode || 'Cash'}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:7px;flex-shrink:0;">
+          <span style="color:var(--success);font-weight:800;">₹${f.Amount}</span>
+          <button type="button" onclick="openReceiptModalFromEncoded('${safeRec}')" class="subpage-back-btn" style="padding:5px 9px;font-size:11px;">🧾 রসিদ</button>
+        </div>
+      </div>`;
+    }).join('') : '<div style="font-size:12px;color:var(--muted);">কোনো জমার রেকর্ড নেই।</div>';
 
     updateSuperAdminUI();
     switchPTab(tab);
@@ -840,6 +1023,7 @@
     closeProfile();
     enqueueAndSync('addFee', rec);
     toast(`✅ ₹${rec.Amount} বেতন জমা হয়েছে!`);
+    openReceiptModal(rec);
   }
 
   function updateStudentInfo() {
