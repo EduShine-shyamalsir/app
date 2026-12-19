@@ -247,6 +247,14 @@
     .receipt-row span { display: block; font-size: 10.5px; color: var(--muted); font-weight: 700; }
     .receipt-row b { font-size: 13px; color: var(--text); }
 
+    .att-btn-group { display: flex; gap: 6px; flex-shrink: 0; }
+    .att-btn {
+      padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 800;
+      border: 1.5px solid var(--border); background: var(--card-bg); color: var(--muted); cursor: pointer;
+    }
+    .att-btn.active-p { background: var(--success); color: #fff; border-color: var(--success); }
+    .att-btn.active-a { background: var(--danger); color: #fff; border-color: var(--danger); }
+
     .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fde047; padding: 10px 18px; border-radius: 30px; font-size: 12.5px; font-weight: 700; display: none; z-index: 250; border: 1.5px solid #fde047; }
   </style>
 </head>
@@ -333,10 +341,19 @@
           <div class="dash-tile-label">Due List</div>
           <div class="dash-tile-sub">Monthly Unpaid</div>
         </div>
-        <div class="dash-tile" onclick="openPage('notices')">
-          <div class="dash-tile-circle" style="background:rgba(245,158,11,0.18);color:#f59e0b;">📢</div>
-          <div class="dash-tile-label">Notice Board</div>
-          <div class="dash-tile-sub">Send Updates</div>
+        <div class="dash-tile" onclick="openPage('attendance')" style="grid-column: span 2; min-height: 104px; flex-direction: row; justify-content: flex-start; text-align: left; padding: 16px 18px; gap: 15px;">
+          <div class="dash-tile-circle" style="background:rgba(13,148,136,0.16);color:#0d9488;flex-shrink:0;">✅</div>
+          <div>
+            <div class="dash-tile-label">Attendance (হাজিরা)</div>
+            <div class="dash-tile-sub" style="margin-top:2px;">ক্লাস অনুযায়ী Present / Absent মার্ক করুন</div>
+          </div>
+        </div>
+        <div class="dash-tile" onclick="openPage('notices')" style="grid-column: span 2; min-height: 92px; flex-direction: row; justify-content: flex-start; text-align: left; padding: 14px 18px; gap: 15px;">
+          <div class="dash-tile-circle" style="background:rgba(245,158,11,0.18);color:#f59e0b;width:50px;height:50px;font-size:22px;flex-shrink:0;">📢</div>
+          <div>
+            <div class="dash-tile-label">Notice Board</div>
+            <div class="dash-tile-sub" style="margin-top:2px;">Send Updates</div>
+          </div>
         </div>
       </div>
 
@@ -396,6 +413,25 @@
         <div class="card-title">বকেয়া স্টুডেন্ট তালিকা</div>
         <div id="dueListBox"></div>
       </div>
+    </div>
+
+    <!-- ATTENDANCE -->
+    <div id="page-attendance" class="page">
+      <div class="card">
+        <div class="card-title">✅ ক্লাস ওয়াইজ হাজিরা (Attendance)</div>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label>Class (1 - 12)</label>
+          <select id="attClass" onchange="renderAttendanceList()"></select>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span id="attSummary" style="font-size:12px;font-weight:700;color:var(--muted);">Present: 0 • Absent: 0</span>
+          <button type="button" onclick="markAllPresent()" class="subpage-back-btn" style="padding:5px 10px;font-size:11.5px;">✓ সব Present</button>
+        </div>
+      </div>
+
+      <div id="attStudentList"></div>
+
+      <button id="saveAttBtn" onclick="saveClassAttendance()" class="btn btn-accent" style="margin-top:6px;display:none;">💾 হাজিরা সেভ করুন</button>
     </div>
 
     <!-- NOTICES -->
@@ -628,12 +664,13 @@
   window.onload = () => {
     applyTheme(localStorage.getItem(THEME_KEY) || 'day');
     updateSuperAdminUI();
-    const sel = document.getElementById('fClass'), eSel = document.getElementById('eClass');
+    const sel = document.getElementById('fClass'), eSel = document.getElementById('eClass'), aSel = document.getElementById('attClass');
     for (let i = 1; i <= 12; i++) {
       const opt = `<option value="Class ${i}">Class ${i}</option>`;
-      sel.innerHTML += opt; eSel.innerHTML += opt;
+      sel.innerHTML += opt; eSel.innerHTML += opt; aSel.innerHTML += opt;
     }
-    document.getElementById('fJoinDate').value = new Date().toISOString().slice(0, 10);
+    const todayIso = new Date().toISOString().slice(0, 10);
+    document.getElementById('fJoinDate').value = todayIso;
     document.getElementById('curMonthLbl').textContent = CURRENT_MONTH;
     updateNetUI();
     renderAll();
@@ -761,9 +798,10 @@
     document.getElementById('page-' + name).classList.add('active');
     const bar = document.getElementById('subpageBar');
     bar.classList.toggle('show', name !== 'home');
-    const titles = { classes: 'Classes (1 - 12)', entry: 'New Admission', dues: 'Monthly Due List', notices: 'Notice Board' };
+    const titles = { classes: 'Classes (1 - 12)', entry: 'New Admission', dues: 'Monthly Due List', notices: 'Notice Board', attendance: 'Attendance (হাজিরা)' };
     if (titles[name]) document.getElementById('subpageTitle').textContent = titles[name];
     if (name === 'entry') document.getElementById('nextIdPreview').textContent = generateNextId();
+    if (name === 'attendance') renderAttendanceList();
     window.scrollTo(0, 0);
   }
 
@@ -1115,6 +1153,115 @@
     w.document.write(`<html><body style="font-family:sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;"><div style="width:320px;border-radius:18px;padding:18px;background:linear-gradient(135deg,#064e3b,#0f766e);color:#fff;border:3px solid #fde047;display:flex;gap:14px;align-items:center;"><img src="${location.origin}/app/logo.png" style="width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid #fde047;background:#fff;"><div><div style="font-size:11px;color:#fde047;font-weight:800;">EDUSHINE • রাইপুর, বাঁকুড়া</div><div style="font-size:18px;font-weight:800;margin-top:2px;">${activeStudent.Name}</div><div style="font-size:12px;margin-top:4px;">ID: <b>${activeStudent.StudentID}</b> • ${activeStudent.Class}</div><div style="font-size:12px;">Phone: ${activeStudent.Phone}</div></div></div></body></html>`);
     w.document.close();
     setTimeout(() => w.print(), 350);
+  }
+
+
+  let attDraft = {};
+
+  function isoToGbDate(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return new Date().toLocaleDateString('en-GB');
+    const [y, m, d] = iso.split('-');
+    return `${d}/${m}/${y}`;
+  }
+
+  function renderAttendanceList() {
+    const cls = document.getElementById('attClass').value || 'Class 1';
+    const dateGb = new Date().toLocaleDateString('en-GB');
+    const list = (DB.students || []).filter(s => String(s.Class) === cls);
+    const box = document.getElementById('attStudentList');
+    const saveBtn = document.getElementById('saveAttBtn');
+
+    if (!list.length) {
+      box.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">এই ক্লাসে কোনো স্টুডেন্ট নেই।</div>';
+      saveBtn.style.display = 'none';
+      document.getElementById('attSummary').textContent = 'Present: 0 • Absent: 0';
+      return;
+    }
+
+    attDraft = {};
+    const existingLogs = (DB.monitoring || []).filter(m => formatDateLabel(m.Date) === dateGb);
+
+    list.forEach(s => {
+      const sid = String(s.StudentID).toUpperCase();
+      const found = existingLogs.slice().reverse().find(m => String(m.StudentID).toUpperCase() === sid);
+      attDraft[sid] = found ? (String(found.Attendance).toLowerCase() === 'absent' ? 'Absent' : 'Present') : 'Present';
+    });
+
+    box.innerHTML = list.map(s => {
+      const sid = String(s.StudentID).toUpperCase();
+      const st = attDraft[sid];
+      return `<div class="student-row" style="cursor:default;">
+        <div style="min-width:0;flex:1;">
+          <div style="font-weight:800;font-size:14.5px;">${s.Name} <span style="color:var(--accent);font-size:11.5px;">(${s.StudentID})</span></div>
+          <div style="font-size:11.5px;color:var(--muted);">${s.Class} • 📞 ${s.Phone}</div>
+        </div>
+        <div class="att-btn-group">
+          <button type="button" id="attP_${sid}" onclick="setStudentAtt('${sid}','Present')" class="att-btn ${st === 'Present' ? 'active-p' : ''}">Present</button>
+          <button type="button" id="attA_${sid}" onclick="setStudentAtt('${sid}','Absent')" class="att-btn ${st === 'Absent' ? 'active-a' : ''}">Absent</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    saveBtn.style.display = 'block';
+    updateAttSummary();
+  }
+
+  function setStudentAtt(sid, status) {
+    attDraft[sid] = status;
+    const pBtn = document.getElementById('attP_' + sid);
+    const aBtn = document.getElementById('attA_' + sid);
+    if (pBtn) pBtn.className = 'att-btn ' + (status === 'Present' ? 'active-p' : '');
+    if (aBtn) aBtn.className = 'att-btn ' + (status === 'Absent' ? 'active-a' : '');
+    updateAttSummary();
+  }
+
+  function markAllPresent() {
+    Object.keys(attDraft).forEach(sid => setStudentAtt(sid, 'Present'));
+  }
+
+  function updateAttSummary() {
+    const vals = Object.values(attDraft);
+    const p = vals.filter(v => v === 'Present').length;
+    const a = vals.filter(v => v === 'Absent').length;
+    document.getElementById('attSummary').textContent = `Present: ${p} • Absent: ${a}`;
+  }
+
+  function saveClassAttendance() {
+    const cls = document.getElementById('attClass').value || 'Class 1';
+    const dateGb = new Date().toLocaleDateString('en-GB');
+    const list = (DB.students || []).filter(s => String(s.Class) === cls);
+    if (!list.length) return;
+
+    list.forEach(s => {
+      const sid = String(s.StudentID).toUpperCase();
+      const status = attDraft[sid] || 'Present';
+      const isP = status === 'Present';
+      const rec = {
+        Date: dateGb,
+        StudentID: s.StudentID,
+        StudentName: s.Name,
+        Subject: 'Attendance',
+        Attendance: status,
+        Attention: isP ? 8 : 0,
+        Understanding: isP ? 8 : 0,
+        Participation: isP ? 8 : 0,
+        Classwork: isP ? 8 : 0,
+        HomeworkScore: isP ? 8 : 0,
+        HomeworkStatus: isP ? 'Completed' : 'Not Done',
+        TotalPercent: isP ? 83 : 0,
+        ClassTestScore: '',
+        ClassTestFull: '',
+        TeacherRemark: isP ? 'Present in class' : 'Absent in class'
+      };
+      DB.monitoring.push(rec);
+      queue.push({ action: 'addMonitoring', data: rec });
+    });
+
+    saveLocal();
+    renderAll();
+    if (navigator.onLine) setTimeout(() => syncNow(true), 150);
+    toast(`✅ ${cls}-এর ${dateGb} তারিখের হাজিরা সেভ হয়েছে!`);
+    openPage('home');
   }
 
   function saveNotice(e) {
