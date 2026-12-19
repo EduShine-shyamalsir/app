@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="bn" data-theme="day">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#0f766e">
   <link rel="manifest" href="./manifest.json">
-  <link id="dynamicFavicon" rel="icon" href="">
+  <link id="dynamicFavicon" rel="icon" href="./logo.png">
   <title>EduShine with Shyamal Sir — Admin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,29 +14,45 @@
   <style>
     :root {
       --bg-page: linear-gradient(180deg, #f3f7f6 0%, #f8fafc 100%);
-      --bg-solid: #f3f7f6;
-      --dash-hero-top: #0f766e;
-      --dash-hero-grad: linear-gradient(180deg, #0f766e 0%, #0d9488 100%);
-      --dash-hero-fg: #ffffff;
-      --bg-card: #ffffff;
-      --bg-subcard: #f0fdfa;
-      --bg-input: #ffffff;
-      --accent: #0d9488;
-      --accent-light: #0f766e;
-      --accent-grad: linear-gradient(135deg, #14b8a6, #0f766e);
-      --accent-text: #ffffff;
-      --accent-soft: rgba(13, 148, 136, 0.11);
-      --accent-border: rgba(13, 148, 136, 0.28);
+      --bg-solid: #f4f7f6;
+      --hero-bg: linear-gradient(180deg, #0f766e 0%, #0d9488 100%);
+      --hero-top: #0f766e;
+      --card-bg: #ffffff;
+      --subcard-bg: #f0fdfa;
+      --input-bg: #ffffff;
       --text: #0f172a;
       --text-2: #334155;
       --muted: #64748b;
       --border: #e2e8f0;
+      --accent: #0f766e;
+      --accent-soft: rgba(15, 118, 110, 0.11);
+      --accent-border: rgba(15, 118, 110, 0.28);
       --danger: #dc2626;
       --danger-soft: rgba(220, 38, 38, 0.12);
       --success: #059669;
       --success-soft: rgba(5, 150, 105, 0.13);
-      --shadow-card: 0 8px 22px rgba(15, 118, 110, 0.08);
-      --ease-fast: cubic-bezier(0.22, 1, 0.36, 1);
+      --shadow: 0 8px 22px rgba(15, 118, 110, 0.08);
+    }
+    html[data-theme="dark"] {
+      --bg-page: linear-gradient(180deg, #070d14 0%, #0b1320 100%);
+      --bg-solid: #0b1320;
+      --hero-bg: linear-gradient(180deg, #062e2b 0%, #0b1f2a 100%);
+      --hero-top: #062e2b;
+      --card-bg: #111c2e;
+      --subcard-bg: #0f2433;
+      --input-bg: #0b1524;
+      --text: #f1f5f9;
+      --text-2: #cbd5e1;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --accent: #2dd4bf;
+      --accent-soft: rgba(45, 212, 191, 0.14);
+      --accent-border: rgba(45, 212, 191, 0.34);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.16);
+      --shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
     }
 
     * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -45,15 +61,10 @@
 
     @keyframes edushineBlink {
       0%, 100% { opacity: 1; text-shadow: 0 0 14px rgba(253, 224, 71, 0.8); transform: scale(1); }
-      50% { opacity: 0.62; text-shadow: 0 0 2px rgba(253, 224, 71, 0.15); transform: scale(1.03); }
+      50% { opacity: 0.65; text-shadow: 0 0 2px rgba(253, 224, 71, 0.15); transform: scale(1.03); }
     }
     .blink-brand { animation: edushineBlink 1.8s infinite ease-in-out; display: inline-block; }
-
-    @keyframes slideAcross {
-      0% { transform: translateX(-14px); }
-      50% { transform: translateX(14px); }
-      100% { transform: translateX(-14px); }
-    }
+    @keyframes slideAcross { 0%, 100% { transform: translateX(-12px); } 50% { transform: translateX(12px); } }
     .slide-sir { display: inline-block; animation: slideAcross 3s infinite ease-in-out; }
 
     #splashScreen {
@@ -66,13 +77,9 @@
     .splash-ring {
       width: 102px; height: 102px; border-radius: 50%; padding: 4px;
       background: linear-gradient(135deg, #fde047, #f59e0b);
-      box-shadow: 0 0 0 10px rgba(253,224,71,0.16);
       display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
     .splash-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #fff; }
-    .splash-bar { width: 120px; height: 3.5px; border-radius: 99px; background: rgba(255,255,255,0.2); margin-top: 22px; overflow: hidden; }
-    .splash-fill { height: 100%; width: 0%; background: #fde047; animation: loadBar 0.28s ease-out forwards; }
-    @keyframes loadBar { to { width: 100%; } }
 
     #loginScreen {
       position: fixed; inset: 0; z-index: 200;
@@ -80,65 +87,70 @@
       display: none; justify-content: center; align-items: center; padding: 20px;
     }
     .login-card {
-      width: 100%; max-width: 360px; background: #ffffff; border-radius: 26px;
-      padding: 26px 22px; text-align: center; box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+      width: 100%; max-width: 360px; background: var(--card-bg); color: var(--text);
+      border-radius: 26px; padding: 26px 22px; text-align: center; box-shadow: 0 18px 40px rgba(0,0,0,0.4);
     }
 
     header.app-topbar {
-      background: var(--dash-hero-top); color: var(--dash-hero-fg);
-      padding: 12px 15px 10px; position: sticky; top: 0; z-index: 30;
+      background: var(--hero-top); color: #ffffff;
+      padding: 12px 14px 10px; position: sticky; top: 0; z-index: 30;
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
     }
     .brand { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
-    .brand-logo { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid #fde047; background: #fff; cursor: pointer; flex-shrink: 0; }
-    .brand-fallback { width: 38px; height: 38px; border-radius: 50%; border: 2px solid #fde047; background: rgba(255,255,255,0.18); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; flex-shrink: 0; }
-    .top-ic-btn {
+    .brand-logo { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid #fde047; background: #fff; flex-shrink: 0; }
+    .top-btn {
       height: 35px; padding: 0 10px; border-radius: 11px;
       border: 1px solid rgba(255,255,255,0.24); background: rgba(255,255,255,0.14);
       color: #fff; font-size: 11.5px; font-weight: 800; cursor: pointer;
       display: inline-flex; align-items: center; gap: 5px;
     }
-    .top-ic-btn:active { transform: scale(0.92); }
+    .top-btn:active { transform: scale(0.92); }
     .mini-dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; }
     .mini-dot.off { background: #f87171; }
 
-    .container { max-width: 620px; margin: 14px auto; padding: 0 14px; }
+    .container { max-width: 640px; margin: 14px auto; padding: 0 14px; }
     .page { display: none; }
-    .page.active { display: block; animation: pageZoom 0.16s var(--ease-fast); }
-    @keyframes pageZoom { from { opacity: 0; transform: translateY(8px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .page.active { display: block; animation: pageZoom 0.16s ease-out; }
+    @keyframes pageZoom { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
     .dash-hero {
-      background: var(--dash-hero-grad); color: var(--dash-hero-fg);
-      padding: 6px 18px 54px; border-radius: 0 0 30px 30px; margin: -14px -14px 0;
-      box-shadow: 0 10px 26px rgba(0,0,0,0.12);
+      background: var(--hero-bg); color: #ffffff;
+      padding: 10px 18px 56px; border-radius: 0 0 30px 30px; margin: -14px -14px 0;
+      box-shadow: var(--shadow);
     }
+    .super-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+      border-radius: 999px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.16); color: #fff;
+    }
+    .super-pill.unlocked { background: #fde047; color: #0f172a; border-color: #fde047; }
+
     .dash-stats-row {
       display: grid; grid-template-columns: 1fr 1fr; gap: 11px;
-      margin-top: -38px; margin-bottom: 18px; position: relative; z-index: 3;
+      margin-top: -38px; margin-bottom: 16px; position: relative; z-index: 3;
     }
     .dash-stat-card {
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px;
-      padding: 12px 13px; box-shadow: var(--shadow-card); cursor: pointer;
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 18px;
+      padding: 12px 13px; box-shadow: var(--shadow); cursor: pointer;
     }
-    .dash-stat-card:active { transform: scale(0.96); }
     .dsc-line { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--text-2); padding: 4px 0; }
     .dsc-line + .dsc-line { border-top: 1px dashed var(--border); }
-    .dsc-pill { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-light); }
+    .dsc-pill { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
     .dsc-pill.ok { background: var(--success-soft); color: var(--success); }
     .dsc-pill.due { background: var(--danger-soft); color: var(--danger); }
 
     .dash-tiles-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 13px; margin-bottom: 16px; }
     .dash-tile {
-      position: relative; background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 22px; padding: 22px 12px 18px; min-height: 138px;
-      text-align: center; cursor: pointer; box-shadow: var(--shadow-card);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-      transition: transform 0.12s var(--ease-fast);
+      position: relative; background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 22px; padding: 20px 12px 17px; min-height: 136px;
+      text-align: center; cursor: pointer; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px;
     }
-    .dash-tile:active { transform: scale(0.94); border-color: var(--accent); }
-    .dash-tile-circle { width: 62px; height: 62px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+    .dash-tile:active { transform: scale(0.95); border-color: var(--accent); }
+    .dash-tile-circle { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; }
     .dash-tile-label { font-size: 14.5px; font-weight: 800; color: var(--text); }
-    .dash-tile-sub { font-size: 11px; font-weight: 600; color: var(--muted); margin-top: -5px; }
+    .dash-tile-sub { font-size: 11px; font-weight: 600; color: var(--muted); margin-top: -4px; }
     .dash-tile-badge { position: absolute; top: 9px; right: 9px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px; }
 
     .dash-highlight-banner {
@@ -150,40 +162,42 @@
 
     .subpage-bar {
       display: none; align-items: center; justify-content: space-between; gap: 10px;
-      margin-bottom: 13px; background: var(--bg-card); border: 1px solid var(--border);
-      padding: 9px 12px; border-radius: 15px; box-shadow: var(--shadow-card);
+      margin-bottom: 13px; background: var(--card-bg); border: 1px solid var(--border);
+      padding: 9px 12px; border-radius: 15px; box-shadow: var(--shadow);
     }
     .subpage-bar.show { display: flex; }
-    .subpage-back-btn { background: var(--accent-soft); color: var(--accent-light); border: 1px solid var(--accent-border); padding: 6px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
-    .card { background: var(--bg-card); border-radius: 18px; padding: 15px; box-shadow: var(--shadow-card); margin-bottom: 13px; border: 1px solid var(--border); }
-    .card-title { font-size: 14.5px; font-weight: 800; color: var(--accent-light); margin-bottom: 10px; }
+    .subpage-back-btn { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); padding: 6px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+    .card { background: var(--card-bg); border-radius: 18px; padding: 15px; box-shadow: var(--shadow); margin-bottom: 13px; border: 1px solid var(--border); }
+    .card-title { font-size: 14.5px; font-weight: 800; color: var(--accent); margin-bottom: 10px; }
     .class-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .class-card { background: var(--bg-card); border: 1px solid var(--border); border-left: 3.5px solid var(--accent); border-radius: 15px; padding: 13px; cursor: pointer; box-shadow: var(--shadow-card); }
-    .class-card:active { transform: scale(0.96); }
-    .student-row { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 13px; margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
-    .student-row:active { transform: scale(0.97); border-color: var(--accent); }
-    .badge-ok { background: var(--success-soft); color: var(--success); padding: 4px 9px; border-radius: 20px; font-size: 11px; font-weight: 800; }
+    .class-card { background: var(--card-bg); border: 1px solid var(--border); border-left: 3.5px solid var(--accent); border-radius: 15px; padding: 13px; cursor: pointer; box-shadow: var(--shadow); }
+    .student-row { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 12px 13px; margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
     .badge-due { background: var(--danger-soft); color: var(--danger); padding: 4px 9px; border-radius: 20px; font-size: 11px; font-weight: 800; }
 
     .form-group { margin-bottom: 11px; }
-    label { display: block; font-size: 12px; font-weight: 700; color: var(--accent-light); margin-bottom: 4px; }
-    input, select, textarea { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 14px; background: var(--bg-input); color: var(--text); outline: none; }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 14px; background: var(--input-bg); color: var(--text); outline: none; }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .btn { width: 100%; padding: 12px; border: 1px solid var(--accent-border); border-radius: 13px; font-size: 13.5px; font-weight: 800; cursor: pointer; color: var(--accent-light); background: var(--bg-card); }
-    .btn:active { transform: scale(0.96); }
-    .btn-accent { background: var(--accent-grad); color: var(--accent-text); border: none; }
+    .btn { width: 100%; padding: 12px; border: 1px solid var(--accent-border); border-radius: 13px; font-size: 13.5px; font-weight: 800; cursor: pointer; color: var(--accent); background: var(--card-bg); }
+    .btn-accent { background: linear-gradient(135deg, #14b8a6, #0f766e); color: #fff; border: none; }
     .btn-danger { background: var(--danger); color: #fff; border: none; }
 
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(2, 8, 18, 0.72); z-index: 60; justify-content: center; align-items: flex-end; }
     .modal-bg.open { display: flex; }
-    .modal-sheet { background: var(--bg-solid); border-top: 3px solid var(--accent); width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto; border-radius: 24px 24px 0 0; padding: 18px 15px; animation: sheetUp 0.2s var(--ease-fast); }
-    @keyframes sheetUp { from { transform: translateY(20px); } to { transform: translateY(0); } }
+    .modal-sheet { background: var(--bg-solid); border-top: 3px solid var(--accent); width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto; border-radius: 24px 24px 0 0; padding: 18px 15px; }
     .modal-top { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; }
-    .close-btn { border: 1px solid var(--accent-border); background: var(--accent-soft); width: 32px; height: 32px; border-radius: 50%; font-weight: 800; cursor: pointer; color: var(--accent-light); }
+    .close-btn { border: 1px solid var(--accent-border); background: var(--accent-soft); width: 32px; height: 32px; border-radius: 50%; font-weight: 800; cursor: pointer; color: var(--accent); }
     .tab-switch { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; background: var(--border); padding: 4px; border-radius: 13px; margin-bottom: 12px; }
     .tab-switch button { padding: 8px 4px; border: none; border-radius: 10px; font-size: 11.5px; font-weight: 800; cursor: pointer; background: transparent; color: var(--text-2); }
-    .tab-switch button.active { background: #fff; color: var(--accent-light); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .tab-switch button.active { background: var(--card-bg); color: var(--accent); }
+
+    .id-card-box {
+      background: linear-gradient(135deg, #064e3b 0%, #0f766e 100%);
+      color: #fff; border-radius: 18px; padding: 16px; border: 2px solid #fde047;
+      display: flex; align-items: center; gap: 14px; margin-top: 12px;
+    }
+    .id-card-box img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid #fde047; background: #fff; }
 
     .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fde047; padding: 10px 18px; border-radius: 30px; font-size: 12.5px; font-weight: 700; display: none; z-index: 250; border: 1.5px solid #fde047; }
   </style>
@@ -192,40 +206,35 @@
 
   <div id="splashScreen">
     <div class="splash-ring">
-      <img id="splashLogo" style="display:none;" alt="Logo">
-      <span id="splashDefIcon" style="font-size:44px;">🎓</span>
+      <img src="./logo.png" onerror="this.style.display='none';" alt="Logo">
     </div>
     <h1 class="blink-brand" style="margin:16px 0 2px;font-size:30px;font-weight:800;color:#fde047;">EduShine</h1>
     <div style="overflow:hidden;"><p class="slide-sir" style="margin:0;font-size:13px;font-weight:700;color:#e2e8f0;letter-spacing:1.5px;">with Shyamal Sir</p></div>
-    <div class="splash-bar"><div class="splash-fill"></div></div>
   </div>
 
   <div id="loginScreen">
     <div class="login-card">
-      <img id="loginLogo" style="display:none;width:74px;height:74px;border-radius:50%;object-fit:cover;margin:0 auto 10px;border:3px solid #0f766e;">
-      <div id="loginDefIcon" style="width:66px;height:66px;border-radius:50%;background:#0f766e;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 10px;">🎓</div>
+      <img src="./logo.png" onerror="this.style.display='none';" style="width:74px;height:74px;border-radius:50%;object-fit:cover;margin:0 auto 10px;border:3px solid #0f766e;">
       <h2 class="blink-brand" style="margin:0;font-size:28px;font-weight:800;color:#0f766e;">EduShine</h2>
-      <div style="overflow:hidden;margin-bottom:16px;"><p class="slide-sir" style="margin:2px 0 0;font-size:13px;font-weight:700;color:#475569;">with Shyamal Sir</p></div>
+      <div style="overflow:hidden;margin-bottom:16px;"><p class="slide-sir" style="margin:2px 0 0;font-size:13px;font-weight:700;color:#94a3b8;">with Shyamal Sir</p></div>
       <input type="password" id="pinInput" placeholder="অ্যাডমিন পিন (1234)" style="text-align:center;font-size:18px;letter-spacing:4px;margin-bottom:12px;">
       <button onclick="checkPin()" class="btn btn-accent">লগইন করুন →</button>
     </div>
   </div>
 
-  <input type="file" id="logoPicker" accept="image/*" style="display:none;" onchange="handleLogoUpload(event)">
-
   <header class="app-topbar">
     <div class="brand">
-      <img id="hdrLogo" class="brand-logo" style="display:none;" onclick="document.getElementById('logoPicker').click()" title="লোগো পাল্টান">
-      <div id="hdrDefIcon" class="brand-fallback" onclick="document.getElementById('logoPicker').click()" title="লোগো সেট করুন">📷</div>
+      <img class="brand-logo" src="./logo.png" onerror="this.style.display='none';" alt="Logo">
       <div onclick="openPage('home')" style="cursor:pointer;min-width:0;">
         <div class="blink-brand" style="font-size:18px;font-weight:800;color:#fde047;line-height:1.1;">EduShine</div>
         <div style="overflow:hidden;"><small class="slide-sir" style="font-size:11px;font-weight:700;color:#e2e8f0;">with Shyamal Sir</small></div>
       </div>
     </div>
     <div style="display:flex;align-items:center;gap:6px;">
-      <button class="top-ic-btn" onclick="copyStudentLink()">📲 Student</button>
-      <button class="top-ic-btn" onclick="syncNow(false)"><span id="syncLbl">Live</span><span id="netDot" class="mini-dot"></span></button>
-      <button class="top-ic-btn" onclick="lockApp()" title="Lock">🔒</button>
+      <button class="top-btn" onclick="toggleTheme()" id="themeBtn">🌙 Dark</button>
+      <button class="top-btn" onclick="copyStudentLink()">📲 Student</button>
+      <button class="top-btn" onclick="syncNow(false)"><span id="syncLbl">Live</span><span id="netDot" class="mini-dot"></span></button>
+      <button class="top-btn" onclick="lockApp()" title="Lock">🔒</button>
     </div>
   </header>
 
@@ -235,16 +244,16 @@
       <div id="subpageTitle" style="font-weight:800;font-size:14.5px;">Dashboard</div>
     </div>
 
-    <!-- PAGE 1: HOME DASHBOARD -->
+    <!-- HOME -->
     <div id="page-home" class="page active">
       <div class="dash-hero">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
           <div>
             <div style="font-size:11.5px;opacity:0.9;letter-spacing:1px;">WELCOME BACK</div>
             <div style="font-size:22px;font-weight:800;margin-top:2px;">SHYAMAL SIR</div>
-            <div style="font-size:11px;opacity:0.85;">অফলাইন ও অনলাইন সাপোর্টেড • লোগো বদলাতে ছবিতে ক্লিক করুন</div>
+            <div style="font-size:11px;opacity:0.85;">রাইপুর, বাঁকুড়া • অফলাইন-ফার্স্ট • Device Lock</div>
           </div>
-          <span style="font-size:11px;font-weight:800;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.3);">Admin</span>
+          <button id="superAdminPill" class="super-pill" onclick="toggleSuperAdmin()">🛡️ Super Admin: OFF</button>
         </div>
       </div>
 
@@ -261,23 +270,23 @@
 
       <div class="dash-tiles-grid">
         <div class="dash-tile" onclick="openPage('classes')">
-          <div class="dash-tile-circle" style="background:rgba(37,99,235,0.12);color:#2563eb;">📚</div>
+          <div class="dash-tile-circle" style="background:rgba(37,99,235,0.14);color:#3b82f6;">📚</div>
           <div class="dash-tile-label">Classes (1 - 12)</div>
           <div class="dash-tile-sub">Performance &amp; Marks</div>
         </div>
         <div class="dash-tile" onclick="openPage('entry')">
-          <div class="dash-tile-circle" style="background:rgba(16,185,129,0.14);color:#059669;">➕</div>
+          <div class="dash-tile-circle" style="background:rgba(16,185,129,0.16);color:#10b981;">➕</div>
           <div class="dash-tile-label">New Admission</div>
           <div id="tileNextId" class="dash-tile-sub">Next: ESS001</div>
         </div>
         <div class="dash-tile" onclick="openPage('dues')">
           <span id="tileDueBadge" class="dash-tile-badge" style="display:none;">0</span>
-          <div class="dash-tile-circle" style="background:rgba(220,38,38,0.12);color:#dc2626;">⚠️</div>
+          <div class="dash-tile-circle" style="background:rgba(220,38,38,0.16);color:#ef4444;">⚠️</div>
           <div class="dash-tile-label">Due List</div>
           <div class="dash-tile-sub">Monthly Unpaid</div>
         </div>
         <div class="dash-tile" onclick="openPage('notices')">
-          <div class="dash-tile-circle" style="background:rgba(245,158,11,0.15);color:#d97706;">📢</div>
+          <div class="dash-tile-circle" style="background:rgba(245,158,11,0.18);color:#f59e0b;">📢</div>
           <div class="dash-tile-label">Notice Board</div>
           <div class="dash-tile-sub">Send Updates</div>
         </div>
@@ -292,7 +301,7 @@
       </div>
     </div>
 
-    <!-- PAGE 2: CLASSES (1 - 12) -->
+    <!-- CLASSES -->
     <div id="page-classes" class="page">
       <div id="classGridView">
         <input id="globalSearch" oninput="renderGlobalSearch()" placeholder="নাম বা ESS আইডি দিয়ে খুঁজুন..." style="margin-bottom:12px;">
@@ -302,17 +311,17 @@
       <div id="classListView" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
           <button class="subpage-back-btn" onclick="closeClassView()">← All Classes</button>
-          <strong id="activeClassTitle" style="color:var(--accent-light);font-size:16px;"></strong>
+          <strong id="activeClassTitle" style="color:var(--accent);font-size:16px;"></strong>
           <button class="subpage-back-btn" onclick="openEntryForClass()">+ Add</button>
         </div>
         <div id="classStudentList"></div>
       </div>
     </div>
 
-    <!-- PAGE 3: NEW ADMISSION -->
+    <!-- NEW ADMISSION -->
     <div id="page-entry" class="page">
       <div class="card">
-        <div class="card-title">➕ নতুন স্টুডেন্ট ভর্তি (Auto ID: <span id="nextIdPreview">ESS001</span>)</div>
+        <div class="card-title">➕ নতুন স্টুডেন্ট ভর্তি (Unique ID: <span id="nextIdPreview">ESS001</span>)</div>
         <form id="entryForm" onsubmit="saveNewStudent(event)">
           <div class="form-group"><label>Student Name *</label><input id="fName" required placeholder="স্টুডেন্টের পুরো নাম"></div>
           <div class="row-2">
@@ -329,7 +338,7 @@
       </div>
     </div>
 
-    <!-- PAGE 4: DUE LIST -->
+    <!-- DUES -->
     <div id="page-dues" class="page">
       <div class="card" style="background:linear-gradient(135deg,#991b1b,#7f1d1d);color:#fff;text-align:center;">
         <div style="font-size:12px;opacity:0.9;">চলতি মাসের মোট বকেয়া (<span id="curMonthLbl"></span>)</div>
@@ -341,7 +350,7 @@
       </div>
     </div>
 
-    <!-- PAGE 5: NOTICES -->
+    <!-- NOTICES -->
     <div id="page-notices" class="page">
       <div class="card">
         <div class="card-title">📢 নতুন নোটিশ পাবলিশ করুন</div>
@@ -359,12 +368,12 @@
     </div>
   </div>
 
-  <!-- STUDENT PROFILE MODAL -->
+  <!-- PROFILE MODAL -->
   <div id="profileModal" class="modal-bg" onclick="if(event.target===this) closeProfile()">
     <div class="modal-sheet">
       <div class="modal-top">
         <div>
-          <div id="pName" style="font-size:18px;font-weight:800;color:var(--accent-light);"></div>
+          <div id="pName" style="font-size:18px;font-weight:800;color:var(--accent);"></div>
           <div id="pMeta" style="font-size:12px;color:var(--muted);font-weight:600;"></div>
         </div>
         <button class="close-btn" onclick="closeProfile()">✕</button>
@@ -373,18 +382,17 @@
       <div class="tab-switch">
         <button id="ptPerfBtn" class="active" onclick="switchPTab('perf')">📊 Performance</button>
         <button id="ptFeeBtn" onclick="switchPTab('fee')">💰 Monthly Fee</button>
-        <button id="ptEditBtn" onclick="switchPTab('edit')">✏️ Edit / Del</button>
+        <button id="ptEditBtn" onclick="switchPTab('edit')">✏️ Edit</button>
       </div>
 
-      <!-- TAB A: PERFORMANCE -->
       <div id="pTab-perf">
         <div class="row-2" style="margin-bottom:8px;">
           <input id="mSubject" placeholder="Subject (e.g. Math/History)">
           <select id="mAttendance"><option value="Present">Present ✓</option><option value="Absent">Absent ✕</option></select>
         </div>
-        <div class="card" style="background:var(--bg-subcard);padding:11px;margin-bottom:9px;">
+        <div class="card" style="background:var(--subcard-bg);padding:11px;margin-bottom:9px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <strong style="font-size:12px;color:var(--accent-light);">Quick Standing / Grade:</strong>
+            <strong style="font-size:12px;color:var(--accent);">Quick Standing / Grade:</strong>
             <select id="mGradePreset" onchange="applyGradePreset()" style="width:auto;padding:5px 8px;font-size:12px;font-weight:700;">
               <option value="9">Excellent (85-100%)</option>
               <option value="7">Good (65-80%)</option>
@@ -406,10 +414,9 @@
           <input id="mTestFull" type="number" value="20" placeholder="Full Marks (20)">
         </div>
         <textarea id="mRemark" rows="2" placeholder="Teacher's Feedback / Remark..." style="margin-bottom:10px;"></textarea>
-        <button onclick="savePerformance()" class="btn btn-accent">⚡ সেভ করুন (স্টুডেন্ট অ্যাপে গ্রাফ আপডেট হবে)</button>
+        <button onclick="savePerformance()" class="btn btn-accent">⚡ সেভ করুন</button>
       </div>
 
-      <!-- TAB B: MONTHLY FEE -->
       <div id="pTab-fee" style="display:none;">
         <div class="row-2" style="margin-bottom:8px;">
           <input id="pfMonth" placeholder="Month">
@@ -423,7 +430,6 @@
         </div>
       </div>
 
-      <!-- TAB C: EDIT / DELETE STUDENT -->
       <div id="pTab-edit" style="display:none;">
         <div class="form-group"><label>Name</label><input id="eName"></div>
         <div class="row-2">
@@ -434,9 +440,19 @@
           <div class="form-group"><label>Batch</label><input id="eBatch"></div>
           <div class="form-group"><label>Monthly Fee (₹)</label><input id="eFee" type="number"></div>
         </div>
-        <div class="row-2" style="margin-top:8px;">
-          <button onclick="updateStudentInfo()" class="btn btn-accent">💾 Update</button>
-          <button onclick="deleteStudentInfo()" class="btn btn-danger">🗑️ Delete</button>
+        <div id="delRowWrap" style="display:none;margin-bottom:8px;">
+          <button id="deleteBtn" onclick="deleteStudentInfo()" class="btn btn-danger">🗑️ Delete Student</button>
+        </div>
+        <button onclick="updateStudentInfo()" class="btn btn-accent">💾 Update</button>
+
+        <div class="id-card-box">
+          <img src="./logo.png" onerror="this.style.display='none';" alt="Logo">
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:10px;letter-spacing:1px;color:#fde047;font-weight:800;">EDUSHINE ID CARD</div>
+            <div id="icName" style="font-size:15px;font-weight:800;"></div>
+            <div id="icMeta" style="font-size:11.5px;opacity:0.9;"></div>
+          </div>
+          <button onclick="printIdCard()" class="top-btn" style="background:#fde047;color:#0f172a;border:none;">🖨️ Print</button>
         </div>
       </div>
     </div>
@@ -448,8 +464,9 @@
   const API_URL = 'https://script.google.com/macros/s/AKfycbyyrdRdOBZ84LoPJhCtKV_3jzL-gyXw_GeekOKuGI4ZjIQfj-n2Q7Qr20l9pKRv_3Dp/exec';
   const DB_KEY = 'EDUSHINE_SHYAMAL_DB_V1';
   const QUEUE_KEY = 'EDUSHINE_SHYAMAL_QUEUE_V1';
-  const LOGO_KEY = 'EDUSHINE_SHYAMAL_LOGO_V1';
   const AUTH_KEY = 'EDUSHINE_SHYAMAL_AUTH_V1';
+  const THEME_KEY = 'EDUSHINE_THEME_V1';
+  const DEVICE_KEY = 'EDUSHINE_ADMIN_DEVICE_ID_V1';
 
   const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   const CURRENT_MONTH = `${MONTHS[new Date().getMonth()]} ${new Date().getFullYear()}`;
@@ -457,24 +474,72 @@
   let DB = JSON.parse(localStorage.getItem(DB_KEY) || 'null') || { settings: { AdminPIN: '1234' }, students: [], monitoring: [], fees: [], notices: [] };
   let queue = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
   let activeClass = null, activeStudent = null, isSyncing = false;
+  let superAdminUnlocked = false;
 
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
   function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 2400); }
   function saveLocal() { localStorage.setItem(DB_KEY, JSON.stringify(DB)); localStorage.setItem(QUEUE_KEY, JSON.stringify(queue)); updateNetUI(); }
+
+  function applyTheme(theme) {
+    const t = theme === 'dark' ? 'dark' : 'day';
+    document.documentElement.setAttribute('data-theme', t);
+    localStorage.setItem(THEME_KEY, t);
+    document.getElementById('themeBtn').textContent = t === 'dark' ? '☀️ Day' : '🌙 Dark';
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme') || 'day';
+    applyTheme(cur === 'day' ? 'dark' : 'day');
+  }
+
+  function updateSuperAdminUI() {
+    const pill = document.getElementById('superAdminPill');
+    const delWrap = document.getElementById('delRowWrap');
+    if (superAdminUnlocked) {
+      pill.classList.add('unlocked');
+      pill.textContent = '🔓 Super Admin: ON';
+      delWrap.style.display = 'block';
+    } else {
+      pill.classList.remove('unlocked');
+      pill.textContent = '🛡️ Super Admin: OFF';
+      delWrap.style.display = 'none';
+    }
+  }
+  function toggleSuperAdmin() {
+    if (!superAdminUnlocked) {
+      const p = prompt('Super Admin Power চালু করতে Admin PIN দিন:');
+      if (p === null) return;
+      const realPin = String(DB.settings?.AdminPIN || '1234');
+      if (p.trim() !== realPin) return toast('❌ ভুল PIN!');
+      superAdminUnlocked = true;
+      toast('🔓 Super Admin Power চালু হয়েছে');
+    } else {
+      superAdminUnlocked = false;
+      toast('🔒 Super Admin Power বন্ধ হয়েছে');
+    }
+    updateSuperAdminUI();
+  }
 
   function updateNetUI() {
     const dot = document.getElementById('netDot'), lbl = document.getElementById('syncLbl');
     if (navigator.onLine) { dot.classList.remove('off'); lbl.textContent = queue.length ? `Sync (${queue.length})` : 'Live'; }
     else { dot.classList.add('off'); lbl.textContent = `Offline (${queue.length})`; }
   }
-
   window.addEventListener('online', () => { updateNetUI(); syncNow(true); });
   window.addEventListener('offline', updateNetUI);
 
+  function getDeviceId() {
+    let id = localStorage.getItem(DEVICE_KEY);
+    if (!id) {
+      id = 'DEV-' + Math.random().toString(36).slice(2, 8).toUpperCase() + '-' + Date.now().toString(36).toUpperCase();
+      localStorage.setItem(DEVICE_KEY, id);
+    }
+    return id;
+  }
+
   window.onload = () => {
+    applyTheme(localStorage.getItem(THEME_KEY) || 'day');
+    updateSuperAdminUI();
     const sel = document.getElementById('fClass'), eSel = document.getElementById('eClass');
     for (let i = 1; i <= 12; i++) {
       const opt = `<option value="Class ${i}">Class ${i}</option>`;
@@ -482,8 +547,6 @@
     }
     document.getElementById('fJoinDate').value = new Date().toISOString().slice(0, 10);
     document.getElementById('curMonthLbl').textContent = CURRENT_MONTH;
-
-    applyLogo(localStorage.getItem(LOGO_KEY));
     updateNetUI();
     renderAll();
 
@@ -491,53 +554,63 @@
       const sp = document.getElementById('splashScreen');
       sp.classList.add('hide');
       setTimeout(() => sp.style.display = 'none', 200);
-      if (localStorage.getItem(AUTH_KEY) !== '1') {
-        document.getElementById('loginScreen').style.display = 'flex';
-      }
+      if (localStorage.getItem(AUTH_KEY) !== '1') document.getElementById('loginScreen').style.display = 'flex';
     }, 220);
 
-    if (navigator.onLine) syncNow(true);
+    if (navigator.onLine && localStorage.getItem(AUTH_KEY) === '1') {
+      const devId = getDeviceId();
+      fetch(`${API_URL}?action=verifyAdminDevice&pin=${encodeURIComponent(String(DB.settings?.AdminPIN || '1234'))}&deviceId=${encodeURIComponent(devId)}`, { cache: 'no-store' })
+        .then(r => r.json())
+        .then(out => {
+          if (out.status !== 'approved') {
+            localStorage.removeItem(AUTH_KEY);
+            document.getElementById('loginScreen').style.display = 'flex';
+            alert('এই ডিভাইসটি Google Sheet থেকে সরানো হয়েছে বা ব্লক করা হয়েছে।');
+          } else {
+            syncNow(true);
+          }
+        })
+        .catch(() => syncNow(true));
+    }
   };
 
-  function checkPin() {
+  async function checkPin() {
     const entered = document.getElementById('pinInput').value.trim();
-    const realPin = String(DB.settings?.AdminPIN || '1234');
-    if (entered === realPin) {
-      localStorage.setItem(AUTH_KEY, '1');
-      document.getElementById('loginScreen').style.display = 'none';
-      toast('স্বাগতম, Shyamal Sir!');
-    } else toast('ভুল পিন দিয়েছেন!');
-  }
+    if (!entered) return toast('PIN দিন!');
+    const devId = getDeviceId();
+    const label = navigator.platform || 'Device';
 
+    if (navigator.onLine) {
+      try {
+        const res = await fetch(`${API_URL}?action=verifyAdminDevice&pin=${encodeURIComponent(entered)}&deviceId=${encodeURIComponent(devId)}&label=${encodeURIComponent(label)}`, { cache: 'no-store' });
+        const out = await res.json();
+        if (out.status === 'approved') {
+          localStorage.setItem(AUTH_KEY, '1');
+          document.getElementById('loginScreen').style.display = 'none';
+          toast('✅ Device verified! স্বাগতম, Shyamal Sir!');
+          syncNow(true);
+          return;
+        }
+        localStorage.removeItem(AUTH_KEY);
+        alert(out.message || 'এই ডিভাইসটি অনুমোদিত নয়।');
+        return;
+      } catch (e) {}
+    }
+
+    const realPin = String(DB.settings?.AdminPIN || '1234');
+    if (entered === realPin && localStorage.getItem(AUTH_KEY) === '1') {
+      document.getElementById('loginScreen').style.display = 'none';
+      toast('অফলাইন ভেরিফাইড সেশন চালু হয়েছে');
+    } else {
+      toast('ডিভাইস ভেরিফিকেশনের জন্য ইন্টারনেট অন রাখুন!');
+    }
+  }
   function lockApp() {
+    superAdminUnlocked = false;
+    updateSuperAdminUI();
     localStorage.removeItem(AUTH_KEY);
     document.getElementById('pinInput').value = '';
     document.getElementById('loginScreen').style.display = 'flex';
-  }
-
-  function applyLogo(src) {
-    if (!src) return;
-    ['splashLogo', 'loginLogo', 'hdrLogo'].forEach(id => { const el = document.getElementById(id); el.src = src; el.style.display = 'block'; });
-    ['splashDefIcon', 'loginDefIcon', 'hdrDefIcon'].forEach(id => document.getElementById(id).style.display = 'none');
-    document.getElementById('dynamicFavicon').href = src;
-  }
-
-  function handleLogoUpload(e) {
-    const file = e.target.files[0]; if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      const img = new Image();
-      img.onload = () => {
-        const c = document.createElement('canvas'); c.width = 128; c.height = 128;
-        c.getContext('2d').drawImage(img, 0, 0, 128, 128);
-        const dataUrl = c.toDataURL('image/jpeg', 0.8);
-        localStorage.setItem(LOGO_KEY, dataUrl);
-        applyLogo(dataUrl);
-        toast('✅ নতুন লোগো সেভ হয়ে গেছে!');
-      };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
   }
 
   async function syncNow(silent = false) {
@@ -549,8 +622,9 @@
         const item = queue[0];
         const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(item) });
         const out = await res.json();
-        if (out.status === 'success') { queue.shift(); saveLocal(); }
-        else break;
+        if (out.status === 'success' || (item.action === 'addStudent' && String(out.message || '').includes('Duplicate'))) {
+          queue.shift(); saveLocal();
+        } else break;
       }
       const res = await fetch(`${API_URL}?action=getAllData`, { cache: 'no-store' });
       const data = await res.json();
@@ -561,7 +635,7 @@
         if (!silent) toast('✅ Synced!');
       }
     } catch (e) {
-      if (!silent) toast('নেটওয়ার্ক স্লো — অফলাইনে সেভ আছে, পরে সিঙ্ক হবে');
+      if (!silent) toast('নেটওয়ার্ক স্লো — অফলাইনে সেভ আছে');
     } finally {
       isSyncing = false;
       updateNetUI();
@@ -569,11 +643,18 @@
   }
 
   function generateNextId() {
+    const existing = new Set((DB.students || []).map(s => String(s.StudentID || '').trim().toUpperCase()));
     const nums = (DB.students || []).map(s => {
       const m = String(s.StudentID || '').match(/ESS(\d+)/i);
       return m ? parseInt(m[1], 10) : 0;
     });
-    return 'ESS' + String((nums.length ? Math.max(...nums) : 0) + 1).padStart(3, '0');
+    let n = (nums.length ? Math.max(...nums) : 0) + 1;
+    let candidate = 'ESS' + String(n).padStart(3, '0');
+    while (existing.has(candidate)) {
+      n += 1;
+      candidate = 'ESS' + String(n).padStart(3, '0');
+    }
+    return candidate;
   }
 
   function openPage(name) {
@@ -618,7 +699,7 @@
     document.getElementById('dueListBox').innerHTML = dueList.length ? dueList.map(s => `
       <div class="student-row" style="cursor:default;">
         <div onclick="openProfile('${s.StudentID}', 'fee')" style="cursor:pointer;flex:1;">
-          <div style="font-weight:800;font-size:14px;">${s.Name} <span style="color:var(--accent-light);font-size:11.5px;">(${s.StudentID})</span></div>
+          <div style="font-weight:800;font-size:14px;">${s.Name} <span style="color:var(--accent);font-size:11.5px;">(${s.StudentID})</span></div>
           <div style="font-size:11.5px;color:var(--muted);">${s.Class} • 📞 ${s.Phone}</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;">
@@ -649,10 +730,10 @@
   function studentRowHtml(s) {
     return `<div class="student-row" onclick="openProfile('${s.StudentID}', 'perf')">
       <div>
-        <div style="font-weight:800;font-size:14.5px;">${s.Name} <span style="color:var(--accent-light);font-size:11.5px;">(${s.StudentID})</span></div>
+        <div style="font-weight:800;font-size:14.5px;">${s.Name} <span style="color:var(--accent);font-size:11.5px;">(${s.StudentID})</span></div>
         <div style="font-size:11.5px;color:var(--muted);">${s.Class} • ফি: ₹${s.MonthlyFee} • 📞 ${s.Phone}</div>
       </div>
-      <span style="color:var(--accent-light);font-weight:800;">খুলুন →</span>
+      <span style="color:var(--accent);font-weight:800;">খুলুন →</span>
     </div>`;
   }
 
@@ -679,8 +760,11 @@
 
   function saveNewStudent(e) {
     e.preventDefault();
+    const newId = generateNextId();
+    const exists = (DB.students || []).some(s => String(s.StudentID || '').trim().toUpperCase() === newId);
+    if (exists) return toast('❌ এই Student ID ইতিমধ্যেই আছে!');
     const newStu = {
-      StudentID: generateNextId(), Name: fName.value.trim(), Class: fClass.value,
+      StudentID: newId, Name: fName.value.trim(), Class: fClass.value,
       Batch: fBatch.value.trim() || 'Regular', Phone: fMobile.value.trim(),
       GuardianPhone: fMobile.value.trim(), MonthlyFee: Number(fFee.value) || 0, JoinDate: fJoinDate.value
     };
@@ -699,18 +783,20 @@
     document.getElementById('pMeta').textContent = `${activeStudent.Class} • 📞 ${activeStudent.Phone} • মাসিক ফি: ₹${activeStudent.MonthlyFee}`;
     document.getElementById('pfMonth').value = CURRENT_MONTH;
     document.getElementById('pfAmount').value = activeStudent.MonthlyFee || '';
-
     document.getElementById('eName').value = activeStudent.Name || '';
     document.getElementById('eClass').value = activeStudent.Class || 'Class 1';
     document.getElementById('ePhone').value = activeStudent.Phone || '';
     document.getElementById('eBatch').value = activeStudent.Batch || 'Regular';
     document.getElementById('eFee').value = activeStudent.MonthlyFee || 0;
+    document.getElementById('icName').textContent = activeStudent.Name || '';
+    document.getElementById('icMeta').textContent = `${activeStudent.StudentID} • ${activeStudent.Class} • ${activeStudent.Batch || 'Regular'}`;
 
     const fees = (DB.fees || []).filter(f => String(f.StudentID) === String(stuId)).reverse();
     document.getElementById('pFeeHistory').innerHTML = fees.length ? fees.map(f =>
-      `<div style="display:flex;justify-content:space-between;background:var(--bg-card);padding:8px 10px;border-radius:10px;margin-bottom:5px;font-size:12px;border:1px solid var(--border);"><span><b>${f.Month}</b> (${f.Date})</span><span style="color:var(--success);font-weight:800;">₹${f.Amount}</span></div>`
+      `<div style="display:flex;justify-content:space-between;background:var(--card-bg);padding:8px 10px;border-radius:10px;margin-bottom:5px;font-size:12px;border:1px solid var(--border);"><span><b>${f.Month}</b> (${f.Date})</span><span style="color:var(--success);font-weight:800;">₹${f.Amount}</span></div>`
     ).join('') : '<div style="font-size:12px;color:var(--muted);">কোনো জমার রেকর্ড নেই।</div>';
 
+    updateSuperAdminUI();
     switchPTab(tab);
     document.getElementById('profileModal').classList.add('open');
   }
@@ -769,13 +855,21 @@
   }
 
   function deleteStudentInfo() {
-    if (!activeStudent) return;
+    if (!superAdminUnlocked || !activeStudent) return;
     if (!confirm(`${activeStudent.Name} (${activeStudent.StudentID})-কে ডিলিট করতে চান?`)) return;
     const delId = activeStudent.StudentID;
     DB.students = DB.students.filter(s => s.StudentID !== delId);
     closeProfile();
     enqueueAndSync('deleteStudent', { StudentID: delId });
     toast('🗑️ স্টুডেন্ট ডিলিট হয়েছে!');
+  }
+
+  function printIdCard() {
+    if (!activeStudent) return;
+    const w = window.open('', '_blank', 'width=420,height=300');
+    w.document.write(`<html><body style="font-family:sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;"><div style="width:320px;border-radius:18px;padding:18px;background:linear-gradient(135deg,#064e3b,#0f766e);color:#fff;border:3px solid #fde047;display:flex;gap:14px;align-items:center;"><img src="${location.origin}/app/logo.png" style="width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid #fde047;background:#fff;"><div><div style="font-size:11px;color:#fde047;font-weight:800;">EDUSHINE • রাইপুর, বাঁকুড়া</div><div style="font-size:18px;font-weight:800;margin-top:2px;">${activeStudent.Name}</div><div style="font-size:12px;margin-top:4px;">ID: <b>${activeStudent.StudentID}</b> • ${activeStudent.Class}</div><div style="font-size:12px;">Phone: ${activeStudent.Phone}</div></div></div></body></html>`);
+    w.document.close();
+    setTimeout(() => w.print(), 350);
   }
 
   function saveNotice(e) {
