@@ -247,6 +247,22 @@
       background: #fff; padding: 5px; border-radius: 10px; width: 72px; height: 72px; flex-shrink: 0;
     }
 
+    .daily-card {
+      background: var(--sub); border: 1px solid var(--border); border-radius: 16px;
+      padding: 13px; margin-bottom: 10px;
+    }
+    .daily-top {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px dashed var(--border); padding-bottom: 8px; margin-bottom: 9px;
+    }
+    .daily-chips {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;
+    }
+    .d-chip {
+      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px;
+      background: var(--card); border: 1px solid var(--border); color: var(--text-2);
+    }
+
     .toast {
       position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
       background: #0f172a; color: #fde047; padding: 10px 18px; border-radius: 99px;
@@ -409,6 +425,14 @@
             <h3>💬 Teacher's Remark</h3>
           </div>
           <div id="perfRemark" style="font-size:13.5px;color:var(--text-2);line-height:1.6;">আজকের কোনো মন্তব্য এখনো যুক্ত করা হয়নি।</div>
+        </div>
+
+        <div class="card">
+          <div class="card-hdr">
+            <h3>📅 Daily Assessment (তারিখ অনুযায়ী)</h3>
+            <span id="dailyCountPill" class="pill">0 Days</span>
+          </div>
+          <div id="dailyAssessmentList"></div>
         </div>
 
         <div class="card">
@@ -790,6 +814,47 @@
         <span class="pill ok" style="font-size:13px;">${m.ClassTestScore} / ${m.ClassTestFull || 20}</span>
       </div>
     `).join('') : '<div style="text-align:center;color:var(--muted);padding:16px;font-size:13px;">এখনো কোনো টেস্টের নম্বর যুক্ত হয়নি।</div>';
+
+    // Date-wise Daily Assessment List
+    const dailyBox = document.getElementById('dailyAssessmentList');
+    const dailyPill = document.getElementById('dailyCountPill');
+    if (dailyPill) dailyPill.textContent = `${logs.length} Days`;
+    if (dailyBox) {
+      dailyBox.innerHTML = logs.length ? logs.slice().reverse().map(m => {
+        const pct = Number(m.TotalPercent || 0);
+        const pCls = pct >= 80 ? 'ok' : (pct >= 60 ? '' : 'due');
+        const isP = String(m.Attendance).toLowerCase() === 'present';
+        const scoreLabel = (v) => {
+          const n = Number(v || 0);
+          if (n >= 9) return 'Excellent ✓';
+          if (n >= 7) return 'Good';
+          if (n >= 5) return 'Average';
+          return 'Low';
+        };
+        return `<div class="daily-card">
+          <div class="daily-top">
+            <div>
+              <strong style="font-size:13.5px;color:var(--accent);">📅 ${formatDateLabel(m.Date)}</strong>
+              <span style="font-size:11.5px;color:var(--muted);margin-left:6px;">• ${m.Subject || 'Class'}</span>
+            </div>
+            <span class="pill ${pCls}">${pct}%</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-2);margin-bottom:4px;">
+            হাজিরা: <b style="color:${isP ? 'var(--success)' : 'var(--danger)'};">${isP ? 'Present ✓' : 'Absent ✕'}</b>
+            • HW: <b>${m.HomeworkStatus || '--'}</b>
+            ${m.ClassTestScore !== '' && m.ClassTestScore !== undefined && m.ClassTestScore !== null ? `• Test: <b>${m.ClassTestScore}/${m.ClassTestFull || 20}</b>` : ''}
+          </div>
+          <div class="daily-chips">
+            <span class="d-chip">Attention: ${scoreLabel(m.Attention)}</span>
+            <span class="d-chip">Understanding: ${scoreLabel(m.Understanding)}</span>
+            <span class="d-chip">Participation: ${scoreLabel(m.Participation)}</span>
+            <span class="d-chip">Classwork: ${scoreLabel(m.Classwork)}</span>
+            <span class="d-chip">Homework: ${scoreLabel(m.HomeworkScore)}</span>
+          </div>
+          ${m.TeacherRemark ? `<div style="margin-top:7px;font-size:12px;color:var(--muted);font-style:italic;">💬 "${m.TeacherRemark}"</div>` : ''}
+        </div>`;
+      }).join('') : '<div style="text-align:center;color:var(--muted);padding:14px;font-size:13px;">এখনো কোনো ডেইলি অ্যাসেসমেন্ট যুক্ত হয়নি।</div>';
+    }
 
     // Notices
     document.getElementById('noticeListBox').innerHTML = notices.length ? notices.slice().reverse().map(n => `
