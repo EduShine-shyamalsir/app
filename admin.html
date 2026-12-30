@@ -1,4 +1,4 @@
-<!DOCTYPE html>
++<!DOCTYPE html>
 <html lang="bn" data-theme="day">
 <head>
   <meta charset="UTF-8">
@@ -255,6 +255,19 @@
     .att-btn.active-p { background: var(--success); color: #fff; border-color: var(--success); }
     .att-btn.active-a { background: var(--danger); color: #fff; border-color: var(--danger); }
 
+    .tick-row { margin-bottom: 10px; }
+    .tick-label { font-size: 11.5px; font-weight: 800; color: var(--text-2); margin-bottom: 5px; display: flex; justify-content: space-between; }
+    .tick-group { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .tick-btn {
+      padding: 7px 4px; border-radius: 10px; font-size: 11px; font-weight: 800;
+      border: 1.5px solid var(--border); background: var(--card-bg); color: var(--muted);
+      cursor: pointer; text-align: center; transition: all 0.12s ease;
+    }
+    .tick-btn.sel-exc { background: #059669; color: #fff; border-color: #059669; }
+    .tick-btn.sel-good { background: #0284c7; color: #fff; border-color: #0284c7; }
+    .tick-btn.sel-avg { background: #d97706; color: #fff; border-color: #d97706; }
+    .tick-btn.sel-low { background: #dc2626; color: #fff; border-color: #dc2626; }
+
     .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fde047; padding: 10px 18px; border-radius: 30px; font-size: 12.5px; font-weight: 700; display: none; z-index: 250; border: 1.5px solid #fde047; }
   </style>
 </head>
@@ -503,23 +516,76 @@
           <input id="mSubject" placeholder="Subject (e.g. Math/History)">
           <select id="mAttendance"><option value="Present">Present ✓</option><option value="Absent">Absent ✕</option></select>
         </div>
-        <div class="card" style="background:var(--subcard-bg);padding:11px;margin-bottom:9px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <strong style="font-size:12px;color:var(--accent);">Quick Standing / Grade:</strong>
-            <select id="mGradePreset" onchange="applyGradePreset()" style="width:auto;padding:5px 8px;font-size:12px;font-weight:700;">
-              <option value="9">Excellent (85-100%)</option>
-              <option value="7">Good (65-80%)</option>
-              <option value="5">Average (50-60%)</option>
-              <option value="3">Down / Needs Focus</option>
+        <div class="card" style="background:var(--subcard-bg);padding:12px;margin-bottom:9px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong style="font-size:12.5px;color:var(--accent);">✅ টিক / অপশন সিলেক্ট করুন:</strong>
+            <select id="mGradePreset" onchange="applyGradePreset()" style="width:auto;padding:5px 8px;font-size:11.5px;font-weight:700;">
+              <option value="10">সব Excellent ✓</option>
+              <option value="8">সব Good ✓</option>
+              <option value="6">সব Average</option>
+              <option value="3">সব Needs Focus</option>
             </select>
           </div>
-          <div class="row-2" style="gap:7px;">
-            <div><label style="font-size:11px;">Attention (0-10)</label><input id="mAtt" type="number" min="0" max="10" value="9" style="padding:7px;"></div>
-            <div><label style="font-size:11px;">Understanding (0-10)</label><input id="mUnd" type="number" min="0" max="10" value="9" style="padding:7px;"></div>
-            <div><label style="font-size:11px;">Participation (0-10)</label><input id="mPart" type="number" min="0" max="10" value="8" style="padding:7px;"></div>
-            <div><label style="font-size:11px;">Classwork (0-10)</label><input id="mCw" type="number" min="0" max="10" value="9" style="padding:7px;"></div>
-            <div><label style="font-size:11px;">Homework Score (0-10)</label><input id="mHwScore" type="number" min="0" max="10" value="9" style="padding:7px;"></div>
-            <div><label style="font-size:11px;">Homework Status</label><select id="mHwStatus" style="padding:7px;"><option>Completed</option><option>Incomplete</option><option>Not Done</option></select></div>
+
+          <input type="hidden" id="mAtt" value="10">
+          <input type="hidden" id="mUnd" value="10">
+          <input type="hidden" id="mPart" value="8">
+          <input type="hidden" id="mCw" value="10">
+          <input type="hidden" id="mHwScore" value="10">
+
+          <div class="tick-row">
+            <div class="tick-label"><span>1. Attention (মনোযোগ)</span><span id="lbl_mAtt" style="color:var(--accent);">10/10</span></div>
+            <div class="tick-group" data-field="mAtt">
+              <button type="button" class="tick-btn sel-exc" onclick="setTick('mAtt',10,this,'sel-exc')">✓ Excellent</button>
+              <button type="button" class="tick-btn" onclick="setTick('mAtt',8,this,'sel-good')">Good</button>
+              <button type="button" class="tick-btn" onclick="setTick('mAtt',6,this,'sel-avg')">Average</button>
+              <button type="button" class="tick-btn" onclick="setTick('mAtt',3,this,'sel-low')">Low</button>
+            </div>
+          </div>
+
+          <div class="tick-row">
+            <div class="tick-label"><span>2. Understanding (বোঝার ক্ষমতা)</span><span id="lbl_mUnd" style="color:var(--accent);">10/10</span></div>
+            <div class="tick-group" data-field="mUnd">
+              <button type="button" class="tick-btn sel-exc" onclick="setTick('mUnd',10,this,'sel-exc')">✓ Excellent</button>
+              <button type="button" class="tick-btn" onclick="setTick('mUnd',8,this,'sel-good')">Good</button>
+              <button type="button" class="tick-btn" onclick="setTick('mUnd',6,this,'sel-avg')">Average</button>
+              <button type="button" class="tick-btn" onclick="setTick('mUnd',3,this,'sel-low')">Low</button>
+            </div>
+          </div>
+
+          <div class="tick-row">
+            <div class="tick-label"><span>3. Participation (ক্লাসে অংশগ্রহণ)</span><span id="lbl_mPart" style="color:var(--accent);">8/10</span></div>
+            <div class="tick-group" data-field="mPart">
+              <button type="button" class="tick-btn" onclick="setTick('mPart',10,this,'sel-exc')">Excellent</button>
+              <button type="button" class="tick-btn sel-good" onclick="setTick('mPart',8,this,'sel-good')">✓ Good</button>
+              <button type="button" class="tick-btn" onclick="setTick('mPart',6,this,'sel-avg')">Average</button>
+              <button type="button" class="tick-btn" onclick="setTick('mPart',3,this,'sel-low')">Low</button>
+            </div>
+          </div>
+
+          <div class="tick-row">
+            <div class="tick-label"><span>4. Classwork (ক্লাসের কাজ)</span><span id="lbl_mCw" style="color:var(--accent);">10/10</span></div>
+            <div class="tick-group" data-field="mCw">
+              <button type="button" class="tick-btn sel-exc" onclick="setTick('mCw',10,this,'sel-exc')">✓ Excellent</button>
+              <button type="button" class="tick-btn" onclick="setTick('mCw',8,this,'sel-good')">Good</button>
+              <button type="button" class="tick-btn" onclick="setTick('mCw',6,this,'sel-avg')">Average</button>
+              <button type="button" class="tick-btn" onclick="setTick('mCw',3,this,'sel-low')">Low</button>
+            </div>
+          </div>
+
+          <div class="tick-row">
+            <div class="tick-label"><span>5. Homework (হোমওয়ার্ক)</span><span id="lbl_mHwScore" style="color:var(--accent);">10/10</span></div>
+            <div class="tick-group" data-field="mHwScore">
+              <button type="button" class="tick-btn sel-exc" onclick="setTick('mHwScore',10,this,'sel-exc')">✓ Excellent</button>
+              <button type="button" class="tick-btn" onclick="setTick('mHwScore',8,this,'sel-good')">Good</button>
+              <button type="button" class="tick-btn" onclick="setTick('mHwScore',6,this,'sel-avg')">Average</button>
+              <button type="button" class="tick-btn" onclick="setTick('mHwScore',3,this,'sel-low')">Low</button>
+            </div>
+          </div>
+
+          <div style="margin-top:8px;">
+            <label style="font-size:11.5px;">Homework Status</label>
+            <select id="mHwStatus" style="padding:8px;"><option>Completed</option><option>Incomplete</option><option>Not Done</option></select>
           </div>
         </div>
         <div class="row-2" style="margin-bottom:8px;">
@@ -1107,9 +1173,27 @@
       document.getElementById('pTab-' + k).style.display = t === k ? 'block' : 'none';
     });
   }
+  function setTick(fieldId, val, btnEl, clsName) {
+    document.getElementById(fieldId).value = val;
+    const lbl = document.getElementById('lbl_' + fieldId);
+    if (lbl) lbl.textContent = val + '/10';
+    const grp = btnEl.parentElement;
+    grp.querySelectorAll('.tick-btn').forEach(b => {
+      b.className = 'tick-btn';
+      b.textContent = b.textContent.replace(/^✓\s*/, '');
+    });
+    btnEl.classList.add(clsName);
+    btnEl.textContent = '✓ ' + btnEl.textContent;
+  }
+
   function applyGradePreset() {
-    const v = document.getElementById('mGradePreset').value;
-    ['mAtt','mUnd','mPart','mCw','mHwScore'].forEach(id => document.getElementById(id).value = v);
+    const v = Number(document.getElementById('mGradePreset').value);
+    const idxMap = { 10: [0, 'sel-exc'], 8: [1, 'sel-good'], 6: [2, 'sel-avg'], 3: [3, 'sel-low'] };
+    const [idx, clsName] = idxMap[v] || [0, 'sel-exc'];
+    ['mAtt','mUnd','mPart','mCw','mHwScore'].forEach(id => {
+      const grp = document.querySelector(`.tick-group[data-field="${id}"]`);
+      if (grp && grp.children[idx]) setTick(id, v, grp.children[idx], clsName);
+    });
   }
 
   function savePerformance() {
