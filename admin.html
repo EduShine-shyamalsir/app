@@ -1,4 +1,4 @@
-+<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="bn" data-theme="day">
 <head>
   <meta charset="UTF-8">
@@ -303,6 +303,7 @@
       <button class="top-btn" onclick="toggleTheme()" id="themeBtn">🌙 Dark</button>
       <button class="top-btn" onclick="copyStudentLink()">📲 Student</button>
       <button class="top-btn" onclick="syncNow(false)"><span id="syncLbl">Live</span><span id="netDot" class="mini-dot"></span></button>
+      <button class="top-btn" onclick="hardRefreshApp()" title="অ্যাপ আপডেট / রিফ্রেশ">🔄</button>
       <button class="top-btn" onclick="lockApp()" title="Lock">🔒</button>
     </div>
   </header>
@@ -1373,6 +1374,22 @@
     e.target.reset();
     enqueueAndSync('addNotice', rec);
     toast('✅ নোটিশ পাবলিশ হয়েছে!');
+  }
+
+
+  async function hardRefreshApp() {
+    toast('🔄 নতুন আপডেট লোড হচ্ছে...');
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(r => r.unregister()));
+      }
+    } catch (e) {}
+    location.replace(location.pathname + '?v=' + Date.now());
   }
 
   function copyStudentLink() {
