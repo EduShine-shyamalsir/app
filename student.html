@@ -309,6 +309,7 @@
         <div class="top-actions">
           <button class="ic-btn" onclick="toggleTheme()" id="themeBtn">🌙</button>
           <button class="ic-btn" onclick="manualSync()" id="syncBtn">↻ Live</button>
+          <button class="ic-btn" onclick="hardRefreshApp()" title="অ্যাপ আপডেট / রিফ্রেশ">🔄</button>
           <button class="ic-btn" onclick="logout()" title="Logout">🚪</button>
         </div>
       </div>
@@ -939,6 +940,22 @@
     </body></html>`);
     w.document.close();
     setTimeout(() => w.print(), 400);
+  }
+
+
+  async function hardRefreshApp() {
+    toast('🔄 নতুন আপডেট লোড হচ্ছে...');
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(r => r.unregister()));
+      }
+    } catch (e) {}
+    location.replace(location.pathname + '?v=' + Date.now());
   }
 
   async function logout() {
